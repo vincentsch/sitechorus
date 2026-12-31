@@ -1,0 +1,106 @@
+/*
+ * The block editor's Translations panel (ux.md 5.8), laid out for the
+ * 280 px document sidebar, and its dialogs (link, unlink, adapt, choose an
+ * equivalent). The chips use
+ * the tones of ux.md 2.5. Everything is scoped to .sitechorus-editor-panel
+ * and .sitechorus-editor-dialog, uses logical properties so a right-to-left
+ * admin mirrors, and drops motion for people who ask for less.
+ */
+
+.sitechorus-editor-panel {
+	--sc-muted: #757575;
+	--sc-line: #e0e0e0;
+	--sc-ok: #146c3a; --sc-ok-soft: #e4f4ea;
+	--sc-warn: #8a5200; --sc-warn-soft: #fdf0d9;
+	--sc-bad: #b3261e; --sc-bad-soft: #fbe7e5;
+	--sc-idle: #50575e; --sc-idle-soft: #eef0f2;
+	--sc-info: #135e96; --sc-info-soft: #e7f0f8;
+}
+
+/* WordPress 7.1's design tokens give the components' primary buttons #eff0f2
+   text, below 4.5:1 on the accent of most admin colour schemes; white reaches
+   it on all of them. */
+.sitechorus-editor-panel, .sitechorus-editor-dialog { --wp-components-color-accent-inverted: #fff; }
+
+.sitechorus-editor-panel__body { display: grid; gap: 12px; }
+.sitechorus-editor-panel__body > .components-notice { margin: 0; }
+.sitechorus-editor-panel__help,
+.sitechorus-editor-panel__prepublish { margin: 0; color: var(--sc-muted); font-size: 12px; }
+.sitechorus-editor-panel__prepublish { color: inherit; font-size: 13px; }
+.sitechorus-editor-panel__muted { color: var(--sc-muted); }
+.sitechorus-editor-panel__loading { min-height: 96px; display: grid; place-items: center; }
+
+/* The post's language */
+.sitechorus-editor-panel__language { display: grid; gap: 4px; justify-items: start; }
+.sitechorus-editor-panel__language b { font-weight: 500; overflow-wrap: anywhere; }
+/* Links that wrap keep the distance a touch target needs (24px between the centres of two lines). */
+.sitechorus-editor-panel__links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 12px; }
+.sitechorus-editor-panel__links a,
+.sitechorus-editor-panel__meta a { text-decoration: none; }
+.sitechorus-editor-panel__links a:hover,
+.sitechorus-editor-panel__meta a:hover { text-decoration: underline; }
+.sitechorus-editor-panel__change { display: grid; gap: 8px; justify-self: stretch; }
+.sitechorus-editor-panel__buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* One row per other language */
+.sitechorus-editor-panel__rows { list-style: none; margin: 0; padding: 0; border: 1px solid var(--sc-line); border-radius: 2px; }
+.sitechorus-editor-panel__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 8px; margin: 0; padding: 10px 12px; border-block-start: 1px solid var(--sc-line); }
+.sitechorus-editor-panel__row:first-child { border-block-start: 0; }
+.sitechorus-editor-panel__name { grid-column: 1; grid-row: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; font-weight: 500; }
+.sitechorus-editor-panel__meta { grid-column: 1; grid-row: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-width: 0; font-size: 12px; color: var(--sc-muted); }
+.sitechorus-editor-panel__action { grid-column: 2; grid-row: 1 / span 3; justify-self: end; }
+.sitechorus-editor-panel__note { grid-column: 1; grid-row: 3; font-size: 12px; color: inherit; }
+/* Why a market does not show the page: as wide as the row, with its links below. Where they wrap, each keeps the distance a touch target needs. */
+.sitechorus-editor-panel__reason { grid-column: 1 / -1; grid-row: 3; font-size: 12px; color: var(--sc-muted); overflow-wrap: anywhere; }
+.sitechorus-editor-panel__reason ~ .sitechorus-editor-panel__meta { grid-column: 1 / -1; grid-row: 4; row-gap: 10px; }
+.sitechorus-editor-panel__reason ~ .sitechorus-editor-panel__action { grid-row: 1 / span 2; }
+.sitechorus-editor-panel__role { color: var(--sc-muted); font-size: 12px; }
+.sitechorus-editor-panel__pill { padding: 0 7px; border-radius: 999px; background: var(--sc-idle-soft); color: var(--sc-idle); font-size: 11px; font-weight: 500; }
+
+/* Chips (ux.md 2.5). One that names a language, such as "Only in German (Austria)", takes two lines next to a row's button. */
+.sitechorus-editor-panel .sc-chip { display: inline-flex; align-items: center; gap: 6px; padding: 1px 8px; border: 1px solid transparent; border-radius: 11px; font-size: 11px; font-weight: 500; line-height: 1.5; }
+.sitechorus-editor-panel .sc-chip::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.sitechorus-editor-panel .sc-chip--ok { background: var(--sc-ok-soft); color: var(--sc-ok); }
+.sitechorus-editor-panel .sc-chip--warn { background: var(--sc-warn-soft); color: var(--sc-warn); }
+.sitechorus-editor-panel .sc-chip--bad { background: var(--sc-bad-soft); color: var(--sc-bad); }
+.sitechorus-editor-panel .sc-chip--idle { background: var(--sc-idle-soft); color: var(--sc-idle); }
+.sitechorus-editor-panel .sc-chip--dashed { background: #fff; border: 1px dashed #a7aaad; }
+.sitechorus-editor-panel .sc-chip--info { background: var(--sc-info-soft); color: var(--sc-info); }
+.sitechorus-editor-panel .sc-chip--busy::before { display: none; }
+.sitechorus-editor-panel .sc-spin { flex: none; width: 10px; height: 10px; box-sizing: border-box; border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%; animation: sitechorus-editor-spin 0.8s linear infinite; }
+@keyframes sitechorus-editor-spin { to { transform: rotate(360deg); } }
+
+/* Link, unlink, translate all missing */
+.sitechorus-editor-panel__link { justify-self: start; }
+.sitechorus-editor-panel__all { justify-self: start; font-size: 12px; }
+.sitechorus-editor-panel__more summary,
+.sitechorus-editor-panel__equivalents summary { cursor: pointer; color: var(--sc-muted); font-size: 12px; font-weight: 500; }
+.sitechorus-editor-panel__more[open] summary,
+.sitechorus-editor-panel__equivalents[open] summary { margin-block-end: 8px; }
+
+/* What the post is among its versions, and its equivalents */
+.sitechorus-editor-panel__change-role { margin-block-end: 8px; }
+.sitechorus-editor-panel__equivalents .sitechorus-editor-panel__rows { margin-block-start: 8px; }
+.sitechorus-editor-panel__said { margin: 8px 0 0; font-size: 12px; }
+.sitechorus-editor-panel__said:empty { margin: 0; }
+
+/* The panel's dialogs */
+/* Under 600 px the dialog keeps WordPress's full-width sheet, like every SiteChorus dialog. */
+@media (min-width: 600px) {
+	.sitechorus-editor-dialog.components-modal__frame { width: 480px; max-width: calc(100vw - 32px); }
+}
+.sitechorus-editor-dialog p { margin-block: 0 12px; }
+.sitechorus-editor-dialog .components-notice { margin: 0 0 12px; }
+.sitechorus-editor-dialog__results { list-style: none; margin: 12px 0 0; padding: 0; max-height: 320px; overflow-y: auto; }
+.sitechorus-editor-dialog__results li { margin: 0; border-block-start: 1px solid #f0f0f0; }
+.sitechorus-editor-dialog__results li:first-child { border-block-start: 0; }
+.sitechorus-editor-dialog__results .components-button { width: 100%; height: auto; min-height: 36px; justify-content: flex-start; text-align: start; white-space: normal; }
+.sitechorus-editor-dialog__loading { display: grid; place-items: center; min-height: 64px; }
+.sitechorus-editor-dialog .sitechorus-editor-dialog__empty { margin-block-start: 12px; color: #757575; }
+.sitechorus-editor-dialog__buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+	.sitechorus-editor-panel *,
+	.sitechorus-editor-panel *::before,
+	.sitechorus-editor-panel *::after { transition: none !important; animation: none !important; }
+}

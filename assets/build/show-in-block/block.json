@@ -1,0 +1,28 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "sitechorus/show-in",
+  "title": "Show in languages",
+  "category": "design",
+  "icon": "translation",
+  "description": "Shows its blocks only on pages in the languages you choose.",
+  "keywords": [
+    "language",
+    "translation",
+    "only"
+  ],
+  "textdomain": "sitechorus",
+  "attributes": {
+    "editions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    }
+  },
+  "supports": {
+    "html": false
+  },
+  "editorScript": "file:./index.js"
+}

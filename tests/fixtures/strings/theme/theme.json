@@ -1,0 +1,8 @@
+{
+	"version": 3,
+	"title": "Birkenhof",
+	"settings": {
+		"color": { "palette": [ { "slug": "moss", "color": "#4b5d2a", "name": "Moss" }, { "slug": "loam", "color": "#5a3e2b", "name": "Loam" } ] },
+		"typography": { "fontSizes": [ { "slug": "small", "size": "14px", "name": "Small print" } ] }
+	}
+}

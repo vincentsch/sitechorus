@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit
+	bootstrap="tests/integration/bootstrap.php"
+	colors="true"
+	failOnWarning="true"
+	failOnRisky="true"
+	convertDeprecationsToExceptions="true"
+>
+	<php>
+		<const name="WP_TESTS_MULTISITE" value="1"/>
+	</php>
+	<testsuites>
+		<testsuite name="SiteChorus integration tests, network">
+			<directory>tests/integration</directory>
+		</testsuite>
+	</testsuites>
+	<groups>
+		<exclude>
+			<group>ms-excluded</group>
+			<group>githuber</group>
+			<group>polylang</group>
+			<group>tsf</group>
+			<group>yoast</group>
+			<group>rank-math</group>
+		</exclude>
+	</groups>
+</phpunit>

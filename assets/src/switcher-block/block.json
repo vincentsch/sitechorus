@@ -1,0 +1,45 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "sitechorus/switcher",
+	"title": "Language switcher",
+	"category": "widgets",
+	"icon": "translation",
+	"description": "Links to this page in your site's other languages.",
+	"keywords": [ "language", "translation", "switcher" ],
+	"textdomain": "sitechorus",
+	"attributes": {
+		"layout": {
+			"type": "string",
+			"enum": [ "list", "dropdown", "links" ],
+			"default": "list"
+		},
+		"names": {
+			"type": "string",
+			"enum": [ "native", "translated", "code", "title" ],
+			"default": "native"
+		},
+		"flags": {
+			"type": "string",
+			"enum": [ "off", "on" ],
+			"default": "off"
+		},
+		"current": {
+			"type": "string",
+			"enum": [ "show", "hide" ],
+			"default": "show"
+		},
+		"missing": {
+			"type": "string",
+			"enum": [ "home", "disabled", "hide" ],
+			"default": "home"
+		}
+	},
+	"supports": {
+		"html": false,
+		"typography": {
+			"fontSize": true
+		}
+	},
+	"editorScript": "file:./index.js"
+}

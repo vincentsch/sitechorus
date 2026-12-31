@@ -1,0 +1,21 @@
+{
+	"name": "sitechorus",
+	"private": true,
+	"description": "SiteChorus is a free WordPress plugin for multilingual sites.",
+	"license": "GPL-3.0-or-later",
+	"engines": {
+		"node": ">=22.19.0 <23"
+	},
+	"scripts": {
+		"build": "wp-scripts build --config webpack.config.js",
+		"start": "wp-scripts start --config webpack.config.js",
+		"test:js": "wp-scripts test-unit-js",
+		"test:browser": "playwright test",
+		"lint:js": "wp-scripts lint-js assets/src tests/js tests/browser eslint.config.js jest.config.js playwright.config.js webpack.config.js"
+	},
+	"devDependencies": {
+		"@axe-core/playwright": "4.14.0",
+		"@playwright/test": "1.65.0",
+		"@wordpress/scripts": "35.0.0"
+	}
+}

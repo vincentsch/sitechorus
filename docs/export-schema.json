@@ -1,0 +1,1284 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "SiteChorus export",
+    "description": "The export of SiteChorus 0.1.0 (format sitechorus.export.v1): what `GET /wp-json/sitechorus/v1/export`, \"Download the export\" under Settings → Data and privacy and `wp sitechorus export` give. This file describes the export of the plugin version that wrote it, so validate an export with the file of the version in its `plugin_version`. Later versions may add fields within this format: readers ignore fields they do not know. A field that changes its meaning gets a new format.",
+    "$ref": "#/$defs/Export",
+    "$defs": {
+        "Export": {
+            "type": "object",
+            "description": "Everything SiteChorus knows about a site. IDs are this site's; `guid`, `path` and `file` find the same post, term or image on another site with the same content. Times are in UTC. Every list has a fixed order, so two exports of an unchanged site differ only in `exported_at`. The pages, menus and images themselves are in WordPress's own export (Tools → Export). Left out are keys, passwords and tokens, everything about people, what SiteChorus rebuilds by itself, and runs, Activity and change records.",
+            "required": [
+                "format",
+                "exported_at",
+                "site",
+                "plugin_version",
+                "editions",
+                "groups",
+                "provenance",
+                "left_untranslated",
+                "not_in_market",
+                "market_only",
+                "equivalents",
+                "menus",
+                "media",
+                "strings",
+                "site_texts",
+                "settings"
+            ],
+            "additionalProperties": false,
+            "properties": {
+                "format": {
+                    "type": "string",
+                    "const": "sitechorus.export.v1",
+                    "description": "Name of the format. Later versions may add fields within it, so readers ignore fields they do not know; a field that changes its meaning gets a new format."
+                },
+                "exported_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "When the export was made."
+                },
+                "site": {
+                    "type": "string",
+                    "description": "The site's address."
+                },
+                "plugin_version": {
+                    "type": "string",
+                    "description": "The SiteChorus version that made the export."
+                },
+                "editions": {
+                    "type": "array",
+                    "description": "Every language, hidden ones included, in the site's order.",
+                    "items": {
+                        "$ref": "#/$defs/ExportEdition"
+                    }
+                },
+                "groups": {
+                    "type": "array",
+                    "description": "The translation groups: which posts, and which terms, are versions of each other. By ID.",
+                    "items": {
+                        "type": "object",
+                        "required": [
+                            "id",
+                            "members"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "members": {
+                                "type": "array",
+                                "description": "In the order of the languages.",
+                                "items": {
+                                    "$ref": "#/$defs/ExportMember"
+                                }
+                            }
+                        }
+                    }
+                },
+                "provenance": {
+                    "type": "array",
+                    "description": "Where the members of the groups came from, for every member with a stored source or origin. Posts before terms, by ID.",
+                    "items": {
+                        "type": "object",
+                        "required": [
+                            "kind",
+                            "id",
+                            "source_id",
+                            "origin"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                            "kind": {
+                                "type": "string",
+                                "enum": [
+                                    "post",
+                                    "term"
+                                ]
+                            },
+                            "id": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "description": "Post or term ID on this site."
+                            },
+                            "source_id": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ],
+                                "minimum": 1,
+                                "description": "ID of the post or term it was made from; null when none is stored."
+                            },
+                            "origin": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "pattern": "^(human|agent|imported|machine:.+)$",
+                                "description": "Where it came from, written once when it was made, so edits and updates never change it: `human` (a person), `agent` (a coding agent), `imported` (another plugin's translation), or `machine:` and the translation source that wrote it, such as `machine:deepl`. Null when none is stored."
+                            }
+                        }
+                    }
+                },
+                "left_untranslated": {
+                    "type": "array",
+                    "description": "Posts and terms left in their own language on purpose, each with what finds it on another site. Whole post types and taxonomies kept in their own language are in `settings`. Posts before terms, by ID.",
+                    "items": {
+                        "type": "object",
+                        "required": [
+                            "kind",
+                            "id",
+                            "type",
+                            "guid",
+                            "path",
+                            "status",
+                            "editions"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                            "kind": {
+                                "type": "string",
+                                "enum": [
+                                    "post",
+                                    "term"
+                                ]
+                            },
+                            "id": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "description": "Post or term ID on this site."
+                            },
+                            "type": {
+                                "type": "string",
+                                "description": "Post type or taxonomy, such as `page` or `category`."
+                            },
+                            "guid": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "WordPress's GUID of the post, which its own export and import keep. Null for a term."
+                            },
+                            "path": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "The slugs of its parents and then its own, as stored, without the language's prefix or domain and without other words of its address such as `category`. A post in the trash, and a parent in the trash, count with the slug they had before, which they get back when they are restored. Null for a draft without a slug."
+                            },
+                            "status": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "The post's status: `publish`, `draft`, `pending`, `private`, `future`, `trash`, or one another plugin adds. Null for a term."
+                            },
+                            "editions": {
+                                "type": "array",
+                                "description": "IDs of the languages it is left untranslated in.",
+                                "items": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                },
+                "not_in_market": {
+                    "type": "array",
+                    "description": "Posts left out of a market language on purpose (\"Leave out of German (Austria)\"), each with what finds it on another site: the language does not show them as market pages. The mark is stored with the original of a group, or with a post that is linked to nothing, and counts for the whole group. By ID.",
+                    "items": {
+                        "type": "object",
+                        "required": [
+                            "kind",
+                            "id",
+                            "type",
+                            "guid",
+                            "path",
+                            "status",
+                            "editions"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                            "kind": {
+                                "type": "string",
+                                "enum": [
+                                    "post",
+                                    "term"
+                                ]
+                            },
+                            "id": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "description": "Post or term ID on this site."
+                            },
+                            "type": {
+                                "type": "string",
+                                "description": "Post type or taxonomy, such as `page` or `category`."
+                            },
+                            "guid": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "WordPress's GUID of the post, which its own export and import keep. Null for a term."
+                            },
+                            "path": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "The slugs of its parents and then its own, as stored, without the language's prefix or domain and without other words of its address such as `category`. A post in the trash, and a parent in the trash, count with the slug they had before, which they get back when they are restored. Null for a draft without a slug."
+                            },
+                            "status": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "The post's status: `publish`, `draft`, `pending`, `private`, `future`, `trash`, or one another plugin adds. Null for a term."
+                            },
+                            "editions": {
+                                "type": "array",
+                                "description": "IDs of the market languages it is left out of.",
+                                "items": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                },
+                "market_only": {
+                    "type": "array",
+                    "description": "Posts kept only in their own language (\"Only in German (Austria)\"), with the role `market_only`: they belong to no group and no other language shows them or asks for a version. By ID.",
+                    "items": {
+                        "$ref": "#/$defs/ExportMember"
+                    }
+                },
+                "equivalents": {
+                    "type": "array",
+                    "description": "Posts with an equivalent in another language, each with what finds it on another site. Each entry is written as stored, so a pair set through SiteChorus is listed from both sides; only a target that no longer exists is left out. By ID.",
+                    "items": {
+                        "type": "object",
+                        "required": [
+                            "kind",
+                            "id",
+                            "type",
+                            "guid",
+                            "path",
+                            "status",
+                            "equivalents"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                            "kind": {
+                                "type": "string",
+                                "enum": [
+                                    "post",
+                                    "term"
+                                ]
+                            },
+                            "id": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "description": "Post or term ID on this site."
+                            },
+                            "type": {
+                                "type": "string",
+                                "description": "Post type or taxonomy, such as `page` or `category`."
+                            },
+                            "guid": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "WordPress's GUID of the post, which its own export and import keep. Null for a term."
+                            },
+                            "path": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "The slugs of its parents and then its own, as stored, without the language's prefix or domain and without other words of its address such as `category`. A post in the trash, and a parent in the trash, count with the slug they had before, which they get back when they are restored. Null for a draft without a slug."
+                            },
+                            "status": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "The post's status: `publish`, `draft`, `pending`, `private`, `future`, `trash`, or one another plugin adds. Null for a term."
+                            },
+                            "equivalents": {
+                                "type": "object",
+                                "description": "By language ID, the post that serves the same purpose there without being a translation, with what finds it on another site. One that no longer exists is left out.",
+                                "additionalProperties": {
+                                    "type": "object",
+                                    "required": [
+                                        "id",
+                                        "type",
+                                        "guid",
+                                        "path",
+                                        "status"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "description": "Post or term ID on this site."
+                                        },
+                                        "type": {
+                                            "type": "string",
+                                            "description": "Post type or taxonomy, such as `page` or `category`."
+                                        },
+                                        "guid": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ],
+                                            "description": "WordPress's GUID of the post, which its own export and import keep. Null for a term."
+                                        },
+                                        "path": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ],
+                                            "description": "The slugs of its parents and then its own, as stored, without the language's prefix or domain and without other words of its address such as `category`. A post in the trash, and a parent in the trash, count with the slug they had before, which they get back when they are restored. Null for a draft without a slug."
+                                        },
+                                        "status": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ],
+                                            "description": "The post's status: `publish`, `draft`, `pending`, `private`, `future`, `trash`, or one another plugin adds. Null for a term."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "menus": {
+                    "type": "array",
+                    "description": "The menus with a version in another language, by ID. Their items are in WordPress's own export.",
+                    "items": {
+                        "type": "object",
+                        "required": [
+                            "id",
+                            "slug",
+                            "name",
+                            "versions"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "description": "Menu ID on this site."
+                            },
+                            "slug": {
+                                "type": "string",
+                                "description": "The menu's slug, which tells menus with the same name apart."
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "versions": {
+                                "type": "object",
+                                "description": "The menu's version per language ID.",
+                                "additionalProperties": {
+                                    "type": "object",
+                                    "required": [
+                                        "id",
+                                        "slug",
+                                        "name"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "description": "Menu ID on this site."
+                                        },
+                                        "slug": {
+                                            "type": "string"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "media": {
+                    "type": "array",
+                    "description": "The images with texts in another language or with a version of their own for it, by ID.",
+                    "items": {
+                        "$ref": "#/$defs/ExportImage"
+                    }
+                },
+                "strings": {
+                    "type": "array",
+                    "description": "The theme, plugin and site texts with at least one stored translation, by domain, context and original. Other texts are left out: a scan finds them again.",
+                    "items": {
+                        "$ref": "#/$defs/ExportText"
+                    }
+                },
+                "site_texts": {
+                    "type": "object",
+                    "description": "The site's own texts in other languages, by language ID.",
+                    "additionalProperties": {
+                        "type": "object",
+                        "description": "Texts by option name, such as `blogname` (the site title) and `blogdescription` (the tagline), or by an option name and a path into an array option.",
+                        "additionalProperties": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "settings": {
+                    "$ref": "#/$defs/ExportSettings"
+                }
+            }
+        },
+        "ExportEdition": {
+            "type": "object",
+            "required": [
+                "id",
+                "main",
+                "language",
+                "locale",
+                "fallback_locale",
+                "name",
+                "native_name",
+                "direction",
+                "address",
+                "fallback_edition",
+                "state",
+                "flag",
+                "market",
+                "content_policy",
+                "update_rule",
+                "order",
+                "previous_addresses"
+            ],
+            "additionalProperties": false,
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "description": "The language's ID on this site, such as `de`. Every other section uses it."
+                },
+                "main": {
+                    "type": "boolean",
+                    "description": "Whether it is the site's main language."
+                },
+                "language": {
+                    "type": "string",
+                    "description": "BCP 47 language tag."
+                },
+                "locale": {
+                    "type": "string",
+                    "description": "WordPress locale."
+                },
+                "fallback_locale": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "description": "WordPress locale whose theme and plugin translations stand in for missing ones."
+                },
+                "name": {
+                    "type": "string"
+                },
+                "native_name": {
+                    "type": "string"
+                },
+                "direction": {
+                    "type": "string",
+                    "enum": [
+                        "ltr",
+                        "rtl"
+                    ]
+                },
+                "address": {
+                    "type": "object",
+                    "description": "Where the language lives: the site's own address (`root`), a path `prefix` or a `domain` of its own.",
+                    "required": [
+                        "mode"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                        "mode": {
+                            "type": "string",
+                            "enum": [
+                                "root",
+                                "prefix",
+                                "domain"
+                            ]
+                        },
+                        "prefix": {
+                            "type": "string"
+                        },
+                        "domain": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "fallback_edition": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "description": "ID of the language whose version stands in first where one is missing; null for the main language's."
+                },
+                "state": {
+                    "type": "string",
+                    "enum": [
+                        "hidden",
+                        "live"
+                    ],
+                    "description": "`live`, or `hidden` from visitors."
+                },
+                "flag": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "market": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/ExportMarket"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "description": "The market details of the language, or null for a plain language and for stored details without a valid country."
+                },
+                "content_policy": {
+                    "type": "string",
+                    "enum": [
+                        "hide",
+                        "fallback",
+                        "market_pages"
+                    ],
+                    "description": "What its lists and menus show where a page has no version in it: `hide` leaves the page out, `fallback` shows the version in `fallback_edition`, or else the main language's, and `market_pages` (only with `market`) shows the chosen kinds of pages of its fallback language at its own address as market pages."
+                },
+                "update_rule": {
+                    "type": "string",
+                    "enum": [
+                        "publish",
+                        "draft",
+                        "flag_only"
+                    ],
+                    "description": "What happens when a translation source updates a translation: `publish` saves it, `draft` keeps it waiting for a person, `flag_only` only marks the translation as outdated."
+                },
+                "order": {
+                    "type": "integer"
+                },
+                "previous_addresses": {
+                    "type": "array",
+                    "description": "Earlier prefixes and domains that redirect to the current address, newest first.",
+                    "items": {
+                        "type": "object",
+                        "required": [
+                            "mode",
+                            "until"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                            "mode": {
+                                "type": "string",
+                                "enum": [
+                                    "prefix",
+                                    "domain"
+                                ]
+                            },
+                            "prefix": {
+                                "type": "string"
+                            },
+                            "domain": {
+                                "type": "string"
+                            },
+                            "until": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "When the language left it."
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "ExportMember": {
+            "type": "object",
+            "required": [
+                "kind",
+                "id",
+                "edition",
+                "role",
+                "type",
+                "guid",
+                "path",
+                "status"
+            ],
+            "additionalProperties": false,
+            "properties": {
+                "kind": {
+                    "type": "string",
+                    "enum": [
+                        "post",
+                        "term"
+                    ]
+                },
+                "id": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Post or term ID on this site."
+                },
+                "edition": {
+                    "type": "string",
+                    "description": "ID of its language."
+                },
+                "role": {
+                    "type": "string",
+                    "enum": [
+                        "original",
+                        "translation",
+                        "adaptation",
+                        "market_only"
+                    ],
+                    "description": "Its role. In a group: the `original`, a `translation` or an `adaptation` (its text differs on purpose, so nothing updates it by itself). `market_only` is the role of a post kept only in its own language, which has no group: such posts are listed in `market_only`."
+                },
+                "type": {
+                    "type": "string",
+                    "description": "Post type or taxonomy, such as `page` or `category`."
+                },
+                "guid": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "description": "WordPress's GUID of the post, which its own export and import keep. Null for a term."
+                },
+                "path": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "description": "The slugs of its parents and then its own, as stored, without the language's prefix or domain and without other words of its address such as `category`. A post in the trash, and a parent in the trash, count with the slug they had before, which they get back when they are restored. Null for a draft without a slug."
+                },
+                "status": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "description": "The post's status: `publish`, `draft`, `pending`, `private`, `future`, `trash`, or one another plugin adds. Null for a term. A version in the trash is a member until it is unlinked or deleted."
+                }
+            }
+        },
+        "ExportImage": {
+            "type": "object",
+            "required": [
+                "id",
+                "guid",
+                "file",
+                "texts",
+                "versions"
+            ],
+            "additionalProperties": false,
+            "properties": {
+                "id": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Attachment ID on this site."
+                },
+                "guid": {
+                    "type": "string",
+                    "description": "WordPress's GUID of the attachment."
+                },
+                "file": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "description": "The file in the uploads folder, such as `2026/11/team.jpg`; null when none is stored."
+                },
+                "texts": {
+                    "type": "object",
+                    "description": "The image's texts in other languages, by language ID; only the ones that are stored.",
+                    "additionalProperties": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                            "alt": {
+                                "type": "string"
+                            },
+                            "caption": {
+                                "type": "string"
+                            },
+                            "title": {
+                                "type": "string"
+                            },
+                            "description": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                },
+                "versions": {
+                    "type": "object",
+                    "description": "The image shown instead of it, by language ID.",
+                    "additionalProperties": {
+                        "type": "object",
+                        "required": [
+                            "id",
+                            "guid",
+                            "file"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "description": "Attachment ID on this site."
+                            },
+                            "guid": {
+                                "type": "string",
+                                "description": "WordPress's GUID of the attachment."
+                            },
+                            "file": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "The file in the uploads folder, such as `2026/11/team.jpg`; null when none is stored."
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "ExportText": {
+            "type": "object",
+            "required": [
+                "domain",
+                "context",
+                "original",
+                "plural",
+                "source_kind",
+                "source_slug",
+                "translations"
+            ],
+            "additionalProperties": false,
+            "properties": {
+                "domain": {
+                    "type": "string",
+                    "description": "Text domain."
+                },
+                "context": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "description": "Gettext context; null for none."
+                },
+                "original": {
+                    "type": "string",
+                    "description": "The original, the singular for a text with plural forms."
+                },
+                "plural": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "description": "The plural original; null for a text without plural forms."
+                },
+                "source_kind": {
+                    "type": "string",
+                    "enum": [
+                        "theme",
+                        "plugin",
+                        "site",
+                        "import"
+                    ],
+                    "description": "What the text was found in."
+                },
+                "source_slug": {
+                    "type": "string",
+                    "description": "Folder name of the theme or plugin, such as `twentytwentyfive`."
+                },
+                "translations": {
+                    "type": "object",
+                    "description": "By language ID.",
+                    "additionalProperties": {
+                        "type": "object",
+                        "required": [
+                            "text",
+                            "origin",
+                            "updated_at"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                            "text": {
+                                "type": [
+                                    "string",
+                                    "array"
+                                ],
+                                "description": "The translation, or the list of its plural forms for a text with plural forms.",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "origin": {
+                                "type": "string",
+                                "enum": [
+                                    "person",
+                                    "run",
+                                    "import"
+                                ],
+                                "description": "Who wrote it: a `person`, a `run` of a translation source or an `import`."
+                            },
+                            "updated_at": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "When it was written."
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "ExportSettings": {
+            "type": "object",
+            "description": "The site's settings. Those of the translation sources are left out.",
+            "required": [
+                "translatable_post_types",
+                "translatable_taxonomies",
+                "untranslated_post_types",
+                "untranslated_taxonomies",
+                "translatable_meta_keys",
+                "copied_meta_keys",
+                "ignored_meta_keys",
+                "glossary",
+                "translation_notes",
+                "bases",
+                "bases_previous",
+                "x_default",
+                "suggestion",
+                "setup",
+                "roles",
+                "run_paid_jobs_without_confirmation",
+                "keep_activity",
+                "keep_old_change_records",
+                "delete_data_on_uninstall",
+                "indexnow",
+                "market_page_post_types",
+                "market_page_taxonomies"
+            ],
+            "additionalProperties": false,
+            "properties": {
+                "translatable_post_types": {
+                    "type": [
+                        "array",
+                        "null"
+                    ],
+                    "description": "Post types with languages; null while SiteChorus decides.",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "translatable_taxonomies": {
+                    "type": [
+                        "array",
+                        "null"
+                    ],
+                    "description": "Taxonomies with languages; null while SiteChorus decides.",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "untranslated_post_types": {
+                    "type": "array",
+                    "description": "Post types kept in their own language on purpose.",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "untranslated_taxonomies": {
+                    "type": "array",
+                    "description": "Taxonomies kept in their own language on purpose.",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "translatable_meta_keys": {
+                    "type": "array",
+                    "description": "Custom fields whose text is translated.",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "copied_meta_keys": {
+                    "type": "array",
+                    "description": "Custom fields copied unchanged into new translations.",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "ignored_meta_keys": {
+                    "type": "array",
+                    "description": "Custom fields left alone.",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "glossary": {
+                    "type": "array",
+                    "description": "Terms that are always translated the same way, in the site's order. `term` is in the main language.",
+                    "items": {
+                        "type": "object",
+                        "required": [
+                            "term",
+                            "translations",
+                            "note"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                            "term": {
+                                "type": "string"
+                            },
+                            "translations": {
+                                "type": "object",
+                                "description": "By language ID.",
+                                "additionalProperties": {
+                                    "type": "string"
+                                }
+                            },
+                            "note": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                },
+                "translation_notes": {
+                    "type": "object",
+                    "description": "The translation notes of each language, by language ID. A language without an entry uses the defaults.",
+                    "additionalProperties": {
+                        "type": "object",
+                        "required": [
+                            "form_of_address",
+                            "instructions",
+                            "measurements",
+                            "local_facts"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                            "form_of_address": {
+                                "type": "string",
+                                "enum": [
+                                    "default",
+                                    "formal",
+                                    "informal"
+                                ]
+                            },
+                            "instructions": {
+                                "type": "string"
+                            },
+                            "readers": {
+                                "type": "string",
+                                "description": "`everywhere`, or the country or region where the readers live; absent for the language's default: the country of its own market details (`editions[].market.country`), else the region of its tag, else many countries."
+                            },
+                            "measurements": {
+                                "type": "string",
+                                "enum": [
+                                    "original_first",
+                                    "readers_first",
+                                    "as_written"
+                                ]
+                            },
+                            "local_facts": {
+                                "type": "string",
+                                "enum": [
+                                    "explain",
+                                    "keep"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "bases": {
+                    "type": "object",
+                    "description": "Translated words in addresses, by language ID. `front` is the fixed start of the permalink structure and `page` the word for further pages of a list.",
+                    "additionalProperties": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                            "taxonomies": {
+                                "type": "object",
+                                "description": "By taxonomy.",
+                                "additionalProperties": {
+                                    "type": "string"
+                                }
+                            },
+                            "post_types": {
+                                "type": "object",
+                                "description": "By post type.",
+                                "additionalProperties": {
+                                    "type": "string"
+                                }
+                            },
+                            "author": {
+                                "type": "string"
+                            },
+                            "search": {
+                                "type": "string"
+                            },
+                            "page": {
+                                "type": "string"
+                            },
+                            "front": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                },
+                "bases_previous": {
+                    "type": "object",
+                    "description": "Earlier words in addresses, which still redirect, by language ID.",
+                    "additionalProperties": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                            "taxonomies": {
+                                "type": "object",
+                                "description": "By taxonomy.",
+                                "additionalProperties": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                }
+                            },
+                            "post_types": {
+                                "type": "object",
+                                "description": "By post type.",
+                                "additionalProperties": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                }
+                            },
+                            "author": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "search": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "page": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "front": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x_default": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "description": "ID of the language search engines show to people whose language the site does not have, or `none`; null for the main language."
+                },
+                "suggestion": {
+                    "type": "object",
+                    "description": "The bar that suggests a visitor's language.",
+                    "required": [
+                        "enabled",
+                        "position",
+                        "home_when_missing",
+                        "texts"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                        "enabled": {
+                            "type": "boolean"
+                        },
+                        "position": {
+                            "type": "string",
+                            "enum": [
+                                "bottom",
+                                "top"
+                            ]
+                        },
+                        "home_when_missing": {
+                            "type": "boolean"
+                        },
+                        "texts": {
+                            "type": "object",
+                            "description": "Changed texts by language ID; only the ones that are stored.",
+                            "additionalProperties": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "properties": {
+                                    "message": {
+                                        "type": "string"
+                                    },
+                                    "home_message": {
+                                        "type": "string"
+                                    },
+                                    "go": {
+                                        "type": "string"
+                                    },
+                                    "close": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "setup": {
+                    "type": "object",
+                    "description": "Answers to the setup checklist.",
+                    "required": [
+                        "translate_by_hand",
+                        "switcher_placed"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                        "translate_by_hand": {
+                            "type": "boolean"
+                        },
+                        "switcher_placed": {
+                            "type": "boolean"
+                        }
+                    }
+                },
+                "roles": {
+                    "type": [
+                        "object",
+                        "null"
+                    ],
+                    "description": "Who may translate and who may manage languages and settings, by role name; null while the defaults apply.",
+                    "additionalProperties": {
+                        "type": "object",
+                        "required": [
+                            "translate",
+                            "manage"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                            "translate": {
+                                "type": "boolean"
+                            },
+                            "manage": {
+                                "type": "boolean"
+                            }
+                        }
+                    }
+                },
+                "run_paid_jobs_without_confirmation": {
+                    "type": "boolean"
+                },
+                "keep_activity": {
+                    "type": "string",
+                    "enum": [
+                        "90_days",
+                        "1_year",
+                        "2_years",
+                        "forever"
+                    ]
+                },
+                "keep_old_change_records": {
+                    "type": "string",
+                    "enum": [
+                        "3_months",
+                        "1_year",
+                        "forever"
+                    ]
+                },
+                "delete_data_on_uninstall": {
+                    "type": "boolean"
+                },
+                "indexnow": {
+                    "type": "boolean",
+                    "description": "Whether search engines are told about new and changed pages. The key is never in the export."
+                },
+                "market_page_post_types": {
+                    "type": "array",
+                    "description": "Post types a market language (`content_policy: \"market_pages\"`) shows as market pages.",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "market_page_taxonomies": {
+                    "type": "array",
+                    "description": "Taxonomies whose archives a market language shows as market pages.",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "ExportMarket": {
+            "type": "object",
+            "description": "The market details of a language: the country it is for, its currency, its units and the extra details themes and plugins read.",
+            "required": [
+                "country",
+                "currency",
+                "units",
+                "data"
+            ],
+            "additionalProperties": false,
+            "properties": {
+                "country": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}$",
+                    "description": "ISO 3166-1 country code, such as `AT`. It may differ from the region of the language's tag."
+                },
+                "currency": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "pattern": "^[A-Z]{3}$",
+                    "description": "ISO 4217 currency code, such as `EUR`, or null for none."
+                },
+                "units": {
+                    "type": "string",
+                    "enum": [
+                        "metric",
+                        "imperial"
+                    ],
+                    "description": "The units its pages use."
+                },
+                "data": {
+                    "type": "object",
+                    "description": "Extra details themes and plugins read (`sitechorus_market()`), by short lowercase key: text, numbers, or true and false, which keep their type. An object also when there are none.",
+                    "additionalProperties": {
+                        "type": [
+                            "string",
+                            "number",
+                            "boolean"
+                        ]
+                    }
+                }
+            }
+        }
+    }
+}

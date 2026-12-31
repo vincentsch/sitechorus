@@ -1,0 +1,94 @@
+<?xml version="1.0"?>
+<ruleset name="SiteChorus">
+	<description>SiteChorus coding standards.</description>
+
+	<arg name="basepath" value="."/>
+	<arg name="colors"/>
+	<arg name="extensions" value="php"/>
+	<arg name="parallel" value="8"/>
+	<arg value="sp"/>
+
+	<file>sitechorus.php</file>
+	<file>uninstall.php</file>
+	<file>src</file>
+	<file>data</file>
+	<file>tests</file>
+	<file>tools</file>
+
+	<exclude-pattern>*/vendor/*</exclude-pattern>
+	<exclude-pattern>*/.lab/*</exclude-pattern>
+	<!-- A fictional theme and plugin the string scanner reads; they are fixtures, not SiteChorus code. -->
+	<exclude-pattern>*/tests/fixtures/strings/*</exclude-pattern>
+	<!-- A fictional child theme written for Polylang, the theme of the Polylang tests and parity lab. -->
+	<exclude-pattern>*/tests/fixtures/polylang-theme/*</exclude-pattern>
+	<!-- A fictional plugin and theme written for WPML, the fixtures of the WPML tests. -->
+	<exclude-pattern>*/tests/fixtures/wpml-*/*</exclude-pattern>
+
+	<config name="minimum_wp_version" value="6.9"/>
+	<config name="testVersion" value="8.2-"/>
+
+	<rule ref="WordPress"/>
+	<rule ref="WordPress-Extra"/>
+	<rule ref="WordPress-Docs"/>
+
+	<!-- PSR-4 class files are named after their class. -->
+	<rule ref="WordPress.Files.FileName">
+		<exclude name="WordPress.Files.FileName.NotHyphenatedLowercase"/>
+		<exclude name="WordPress.Files.FileName.InvalidClassFileName"/>
+	</rule>
+
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="sitechorus"/>
+				<element value="SiteChorus"/>
+			</property>
+		</properties>
+	</rule>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="sitechorus"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- Exceptions are documented where they matter; a tag on every method adds noise. -->
+	<rule ref="Squiz.Commenting.FunctionCommentThrowTag.Missing">
+		<severity>0</severity>
+	</rule>
+
+	<!-- Tests and developer tools are not shipped and follow PHPUnit and CLI conventions. -->
+	<rule ref="WordPress.NamingConventions.ValidFunctionName.MethodNameInvalid">
+		<exclude-pattern>tests/*</exclude-pattern>
+	</rule>
+	<rule ref="Squiz.Commenting">
+		<exclude-pattern>tests/*</exclude-pattern>
+	</rule>
+	<rule ref="Generic.Commenting.DocComment">
+		<exclude-pattern>tests/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.WP.AlternativeFunctions">
+		<exclude-pattern>tests/*</exclude-pattern>
+		<exclude-pattern>tools/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.Security.EscapeOutput">
+		<exclude-pattern>tests/*</exclude-pattern>
+		<exclude-pattern>tools/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.DB">
+		<exclude-pattern>tests/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.Security.ValidatedSanitizedInput">
+		<exclude-pattern>tools/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.PHP.DiscouragedPHPFunctions">
+		<exclude-pattern>tests/*</exclude-pattern>
+		<exclude-pattern>tools/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<exclude-pattern>tests/*</exclude-pattern>
+		<exclude-pattern>tools/*</exclude-pattern>
+	</rule>
+</ruleset>

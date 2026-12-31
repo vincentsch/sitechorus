@@ -1,0 +1,10 @@
+{
+	"apiVersion": 3,
+	"name": "birkenhof/notice",
+	"title": "Garden notice",
+	"description": "A short notice for visitors.",
+	"keywords": [ "alert", "message" ],
+	"textdomain": "birkenhof",
+	"styles": [ { "name": "frost", "label": "Frost warning" } ],
+	"variations": [ { "name": "rain", "title": "Rain notice", "description": "Tell visitors about rain." } ]
+}

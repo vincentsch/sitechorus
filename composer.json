@@ -1,0 +1,172 @@
+{
+  "name": "vincentsch/sitechorus",
+  "description": "SiteChorus is a free WordPress plugin for multilingual sites.",
+  "type": "wordpress-plugin",
+  "license": "GPL-3.0-or-later",
+  "authors": [
+    {
+      "name": "Vincent Schmalbach"
+    }
+  ],
+  "require": {
+    "php": ">=8.2",
+    "woocommerce/action-scheduler": "^4.2.0"
+  },
+  "require-dev": {
+    "opis/json-schema": "2.6.1",
+    "php-stubs/wordpress-stubs": "6.9.4",
+    "phpstan/phpstan": "2.3.5",
+    "phpunit/phpunit": "9.6.38",
+    "szepeviktor/phpstan-wordpress": "2.0.4",
+    "wp-cli/wp-cli-bundle": "2.12.0",
+    "wp-coding-standards/wpcs": "3.4.1",
+    "yoast/phpunit-polyfills": "4.0.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "SiteChorus\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "SiteChorus\\Tests\\Unit\\": "tests/unit/",
+      "SiteChorus\\Tests\\Integration\\": "tests/integration/",
+      "SiteChorus\\Tests\\Bench\\": "tests/bench/",
+      "SiteChorus\\Tests\\Support\\": "tests/Support/"
+    }
+  },
+  "config": {
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": true
+    },
+    "optimize-autoloader": true,
+    "platform": {
+      "php": "8.2.0"
+    },
+    "sort-packages": true
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true,
+  "scripts": {
+    "test:unit": "phpunit --configuration phpunit.unit.xml.dist",
+    "test:integration": [
+      "Composer\\Config::disableProcessTimeout",
+      "bash tools/test-integration.sh"
+    ],
+    "lint:phpcs": "phpcs --standard=phpcs.xml.dist",
+    "analyse": "phpstan analyse --configuration=phpstan.neon.dist --memory-limit=1G --no-progress",
+    "audit:dependencies": "@composer audit --locked",
+    "plugin-check": [
+      "Composer\\Config::disableProcessTimeout",
+      "bash tools/plugin-check.sh"
+    ],
+    "package:smoke": [
+      "Composer\\Config::disableProcessTimeout",
+      "bash tools/package-smoke.sh"
+    ],
+    "test:oauth-e2e": [
+      "Composer\\Config::disableProcessTimeout",
+      "bash tools/oauth-e2e.sh"
+    ],
+    "test:abilities-e2e": [
+      "Composer\\Config::disableProcessTimeout",
+      "bash tools/abilities-e2e.sh"
+    ],
+    "bench": [
+      "Composer\\Config::disableProcessTimeout",
+      "bash tools/bench.sh"
+    ],
+    "bench:compare": [
+      "Composer\\Config::disableProcessTimeout",
+      "bash tools/bench-compare.sh"
+    ],
+    "test:crawl": [
+      "Composer\\Config::disableProcessTimeout",
+      "bash tools/crawl.sh"
+    ],
+    "test:parity": [
+      "Composer\\Config::disableProcessTimeout",
+      "bash tools/parity.sh"
+    ],
+    "test:js": [
+      "Composer\\Config::disableProcessTimeout",
+      "bash tools/test-js.sh"
+    ],
+    "test:browser": [
+      "Composer\\Config::disableProcessTimeout",
+      "bash tools/test-browser.sh"
+    ],
+    "ux:screens": [
+      "Composer\\Config::disableProcessTimeout",
+      "bash tools/ux-screens.sh"
+    ],
+    "openapi": "@php tools/openapi.php write",
+    "openapi:check": "@php tools/openapi.php check",
+    "languages:check": "@php tools/languages-table.php check",
+    "countries:check": "@php tools/countries-table.php check",
+    "ci:fast": [
+      "Composer\\Config::disableProcessTimeout",
+      "@openapi:check",
+      "@i18n:check",
+      "@languages:check",
+      "@countries:check",
+      "@test:unit",
+      "@lint:phpcs",
+      "@analyse"
+    ],
+    "ci": [
+      "Composer\\Config::disableProcessTimeout",
+      "@openapi:check",
+      "@i18n:check",
+      "@languages:check",
+      "@countries:check",
+      "@test:unit",
+      "@lint:phpcs",
+      "@analyse",
+      "@audit:dependencies",
+      "@test:integration",
+      "@bench",
+      "@package:smoke",
+      "@test:oauth-e2e",
+      "@test:abilities-e2e",
+      "@test:crawl",
+      "@test:parity",
+      "@test:js",
+      "@test:browser",
+      "@plugin-check"
+    ],
+    "i18n:pot": "bash tools/i18n-pot.sh write",
+    "i18n:check": "bash tools/i18n-pot.sh check",
+    "matrix": [
+      "Composer\\Config::disableProcessTimeout",
+      "bash tools/matrix.sh --keep-going"
+    ]
+  },
+  "scripts-descriptions": {
+    "test:unit": "Unit tests with in-memory WordPress fakes.",
+    "test:integration": "Integration tests in the WordPress test suite, as a single site and as a network.",
+    "lint:phpcs": "WordPress coding standards.",
+    "analyse": "PHPStan level 8 with WordPress stubs.",
+    "audit:dependencies": "Known security advisories in locked dependencies.",
+    "plugin-check": "Plugin Check on the built package in a disposable site.",
+    "package:smoke": "Build the zip, install and activate it on a disposable site.",
+    "test:oauth-e2e": "Log a tool in over real HTTP on a disposable lab site: device flow, API calls, refresh, disconnect, refresh-token reuse, code flow with PKCE and a personal access token.",
+    "test:abilities-e2e": "Talk to the abilities as an AI tool does, through the pinned WordPress MCP adapter over STDIO on a disposable lab site: list them, read the status and coverage, get an estimate, be refused a paid run without it, add a language in a dry run. Skips with one line when the adapter cannot be downloaded or found in the cache.",
+    "bench": "Measure the front-end performance budget (extra queries and time) on the bilingual fixtures with the block and the classic theme and on the market fixtures' market pages, and the admin screens' query budget (their render times are reported); fails when a budget is broken.",
+    "bench:compare": "Compare SiteChorus with Polylang and TranslatePress (and WPML from a local copy in SITECHORUS_WPML_DIR) on the same two-language site in disposable labs, with plain WordPress as the reference: queries, server time and time to first byte, cold and warm, and what each plugin tried to send. Writes docs/benchmark.md; not part of ci. Options: --only=<plugins>, --rounds=<n>, --samples=<cold>,<warm>, --keep.",
+    "test:crawl": "Seed the bilingual lab and the German market lab, each with the block and the classic theme and once per SEO plugin, crawl every address over HTTP and run the address checks in tools/lab/crawl/.",
+    "test:parity": "Build a Polylang lab shaped like the first real migration, record it over HTTP, import it into SiteChorus, record it again and prove every parity item; going back to Polylang must restore it exactly. Writes .lab/parity/report.md.",
+    "test:js": "JavaScript unit tests (Jest) and the size budget of the front-end scripts.",
+    "test:browser": "Browser tests with Playwright and axe on disposable lab sites: the language switcher in each placement and layout, the suggestion bar, the keyboard, left to right and right to left, no cookies for visitors, and the admin screens with the keyboard only, with axe, with JavaScript off and with a layout check that fails when cards, columns or tables overlap or run past their card.",
+    "ux:screens": "Screenshots of every admin screen and state at 390, 768 and 1440 px in the default and a dark colour scheme, each checked first for cards, columns or tables that overlap or run past their card: the full set on the newest WordPress the labs support, and the states that differ on the lowest one in wordpress-<version>/, into .lab/screens/<date>/ (or the directory given). Options: --wp-version=<version>, --states=all|version-differences|<names>; wordpress-versions.tsv records the version of each file.",
+    "openapi": "Write docs/openapi.json, docs/export-schema.json and docs/developer/api-errors.md from the route definitions.",
+    "openapi:check": "Fail when docs/openapi.json, docs/export-schema.json or docs/developer/api-errors.md is out of date.",
+    "languages:check": "Check the bundled languages table against its names file and the flag set.",
+    "countries:check": "Check the bundled tables of countries and currencies for market details: their codes, order and names, and that every country's currency is in the currencies table.",
+    "ci:fast": "The checks that take minutes and need no database: the generated files, the unit tests, the coding standard and static analysis. GitHub runs them on every pull request.",
+    "ci": "Run every gate.",
+    "i18n:pot": "Regenerate languages/sitechorus.pot.",
+    "i18n:check": "Fail when languages/sitechorus.pot is out of date, leaving out the creation date and the copyright year of its header.",
+    "matrix": "Run composer run ci in Docker on every supported PHP, WordPress and database version, one cell after another, going on past a failed cell (arguments such as --php 8.2 --db mysql choose cells). Not part of ci; takes more than a day."
+  }
+}

@@ -1,0 +1,96 @@
+name: CI
+
+# The fast checks, on every pull request and on main. The integration tests,
+# the crawl, the browser tests and the rest of `composer run ci` take hours
+# for each PHP, WordPress and database version, so they run on a developer's
+# machine: the ones a change touches before it is merged, and the whole
+# version matrix (`composer run matrix`) before every release. See
+# CONTRIBUTING.md.
+
+permissions:
+  contents: read
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  php:
+    name: Fast checks, PHP ${{ matrix.php }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        php:
+          - '8.2'
+          - '8.5'
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl, dom, intl, mbstring, mysqli, xml, zip
+          coverage: none
+          tools: composer:v2
+
+      - name: Install the locked packages
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Generated files, unit tests, coding standard and static analysis
+        run: composer run ci:fast
+
+  dependencies:
+    name: Known security advisories
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the locked packages
+        run: composer run audit:dependencies
+
+  javascript:
+    name: JavaScript tests and the built files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Jest, the size budget, and assets/build against its sources
+        run: bash tools/test-js.sh
+
+  unsupported-php:
+    name: Unsupported PHP shows one notice and stays inert
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run the guard checks on PHP 8.1 and 7.4
+        run: bash tools/matrix.sh --unsupported-php

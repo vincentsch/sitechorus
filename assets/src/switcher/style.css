@@ -1,0 +1,177 @@
+/* The language switcher. No colours of its own: it follows the theme. */
+.sitechorus-switcher__list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25em 1em;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.sitechorus-switcher__item {
+	margin: 0;
+	padding: 0;
+}
+
+.sitechorus-switcher__link,
+.sitechorus-switcher__toggle {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: 24px;
+	min-inline-size: 24px;
+}
+
+.sitechorus-switcher__link[aria-current],
+.sitechorus-switcher__item > a[aria-current] {
+	font-weight: 600;
+}
+
+.sitechorus-switcher__link[aria-disabled="true"] {
+	opacity: 0.6;
+}
+
+.sitechorus-switcher a:focus-visible,
+.sitechorus-switcher__toggle:focus-visible {
+	outline: 2px solid currentcolor;
+	outline-offset: 2px;
+}
+
+.sitechorus-switcher__flag {
+	flex-shrink: 0;
+	inline-size: 1.333em;
+	block-size: 1em;
+	margin-inline-end: 0.4em;
+	vertical-align: -0.125em;
+}
+
+/* Block-level, so a theme's content layout places it like the other layouts. */
+.sitechorus-switcher--dropdown {
+	position: relative;
+}
+
+.sitechorus-switcher__toggle {
+	min-inline-size: 44px;
+	cursor: pointer;
+	list-style: none;
+}
+
+.sitechorus-switcher__toggle::-webkit-details-marker {
+	display: none;
+}
+
+.sitechorus-switcher__toggle::after {
+	content: "";
+	margin-inline-start: 0.4em;
+	border-inline: 0.3em solid transparent;
+	border-block-start: 0.35em solid;
+}
+
+/* The open list is as wide as its longest name, and never wider than the screen. */
+.sitechorus-switcher--dropdown .sitechorus-switcher__list {
+	position: absolute;
+	inset-block-start: 100%;
+	inset-inline-start: 0;
+	z-index: 1000;
+	box-sizing: border-box;
+	flex-direction: column;
+	inline-size: max-content;
+	max-inline-size: calc(100vw - 2em);
+	overflow-wrap: anywhere;
+	padding: 0.5em 0.75em;
+	border: 1px solid color-mix(in srgb, currentcolor 30%, transparent);
+	background: Canvas;
+	color: CanvasText;
+}
+
+.sitechorus-switcher .screen-reader-text {
+	position: absolute;
+	overflow: hidden;
+	inline-size: 1px;
+	block-size: 1px;
+	margin: -1px;
+	padding: 0;
+	border: 0;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* "(hidden)" is a note for the person checking the page, not part of the
+   name: set apart from it (the flex layout drops the space between them)
+   and quieter. Only people who may see hidden languages get it. */
+.sitechorus-switcher__hidden {
+	margin-inline-start: 0.35em;
+	font-size: 0.8em;
+	font-weight: 400;
+	font-style: italic;
+	opacity: 0.75;
+}
+
+/* In a row of blocks, such as a header with its navigation, the switcher
+   never makes the row wider than the screen: it may shrink, and its list
+   wraps into rows. On phones it never shrinks below about two language
+   names, so it never squeezes into a narrow column beside the menu button.
+   The closed dropdown is narrow and keeps its width. */
+.is-layout-flex > .sitechorus-switcher {
+	flex-shrink: 0;
+	max-inline-size: 100%;
+}
+
+.is-layout-flex:not(.is-vertical) > .sitechorus-switcher:not(.sitechorus-switcher--dropdown) {
+	flex-shrink: 1;
+	min-inline-size: min(100%, 9em);
+}
+
+/* From 600px on, where WordPress shows the menu's links instead of its
+   button, there is no such minimum. The browser leaves a minimum with a
+   percentage out when it measures how wide the row's group is. Names
+   shorter than the minimum ("English Deutsch") would then take their extra
+   width from the menu, whose links would wrap although the row has room. */
+@media (min-width: 600px) {
+	.is-layout-flex:not(.is-vertical) > .sitechorus-switcher:not(.sitechorus-switcher--dropdown) {
+		min-inline-size: auto;
+	}
+}
+
+/* At the end of a row, the links stay flush with the row's end, and the
+   dropdown opens from the switcher's end edge, towards the row. Only where
+   the last block really sits at the row's end: in a right-aligned row, and
+   in a space-between row set not to wrap that holds more than the switcher
+   (alone, it sits at the row's start). In a left-aligned row, or a row
+   that wraps the switcher onto a line of its own on a phone, the last
+   block may sit at a line's start, so the dropdown opens from its start
+   edge there.
+
+   This is the placement without JavaScript. The dropdown's script measures
+   the open list and places it so that it stays on the screen (the
+   attribute below), wherever the switcher ended up. Without JavaScript,
+   at the end of a row that may wrap, the list opens from the switcher's
+   start edge and can reach past the screen's end edge, at any width: CSS
+   cannot tell whether such a row has wrapped, nor read a row's layout for
+   phones or tablets on WordPress 7.1. */
+.is-layout-flex.is-content-justification-right:not(.is-vertical) > .sitechorus-switcher:last-child .sitechorus-switcher__list,
+.is-layout-flex.is-content-justification-space-between.is-nowrap:not(.is-vertical) > .sitechorus-switcher:last-child:not(:first-child) .sitechorus-switcher__list {
+	justify-content: flex-end;
+}
+
+.is-layout-flex.is-content-justification-right:not(.is-vertical) > .sitechorus-switcher--dropdown:last-child:not([data-sitechorus-open]) .sitechorus-switcher__list,
+.is-layout-flex.is-content-justification-space-between.is-nowrap:not(.is-vertical) > .sitechorus-switcher--dropdown:last-child:not(:first-child):not([data-sitechorus-open]) .sitechorus-switcher__list {
+	inset-inline-start: auto;
+	inset-inline-end: 0;
+}
+
+/* Where the script placed the open list: from the switcher's start edge,
+   from its end edge, or moved along the line by the measured distance. */
+.sitechorus-switcher--dropdown[data-sitechorus-open="start"] .sitechorus-switcher__list {
+	inset-inline-start: 0;
+	inset-inline-end: auto;
+}
+
+.sitechorus-switcher--dropdown[data-sitechorus-open="end"] .sitechorus-switcher__list {
+	inset-inline-start: auto;
+	inset-inline-end: 0;
+}
+
+.sitechorus-switcher--dropdown[data-sitechorus-open="shift"] .sitechorus-switcher__list {
+	inset-inline-start: var(--sitechorus-open-shift, 0);
+	inset-inline-end: auto;
+}

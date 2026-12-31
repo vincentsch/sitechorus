@@ -1,0 +1,35 @@
+# Copyright (C) 2026 Garden Shop
+msgid ""
+msgstr ""
+"Project-Id-Version: Garden Shop 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Domain: garden-shop\n"
+
+#: garden-shop.php:12
+msgid "Add to basket"
+msgstr ""
+
+#: garden-shop.php:20
+msgctxt "price"
+msgid "Free"
+msgstr ""
+
+#: garden-shop.php:31
+#, php-format
+msgid "%d item"
+msgid_plural "%d items"
+msgstr[0] ""
+msgstr[1] ""
+
+#: garden-shop.php:40
+msgid ""
+"A long text that continues "
+"on the next line"
+msgstr ""
+
+#: garden-shop.php:44
+msgid "Say \"hello\"\n"
+msgstr ""
+
+#~ msgid "Old text"
+#~ msgstr ""

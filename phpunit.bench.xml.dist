@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit
+	bootstrap="tests/integration/bootstrap.php"
+	colors="true"
+	failOnWarning="true"
+	failOnRisky="true"
+	convertDeprecationsToExceptions="true"
+>
+	<testsuites>
+		<testsuite name="SiteChorus performance budget">
+			<directory>tests/bench</directory>
+		</testsuite>
+	</testsuites>
+</phpunit>

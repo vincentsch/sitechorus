@@ -1,0 +1,33 @@
+includes:
+	- vendor/szepeviktor/phpstan-wordpress/extension.neon
+
+parameters:
+	level: 8
+	paths:
+		- sitechorus.php
+		- uninstall.php
+		- src
+	bootstrapFiles:
+		- tools/phpstan-bootstrap.php
+	scanFiles:
+		- tools/phpstan-stubs/ai-client.php
+		- tools/phpstan-stubs/githuber-md.php
+		- tools/phpstan-stubs/seo-plugins.php
+		- vendor/woocommerce/action-scheduler/functions.php
+		- vendor/wp-cli/wp-cli/php/class-wp-cli.php
+		- vendor/wp-cli/wp-cli/php/utils.php
+	scanDirectories:
+		- vendor/woocommerce/action-scheduler/classes
+	treatPhpDocTypesAsCertain: false
+	reportUnmatchedIgnoredErrors: true
+	ignoreErrors:
+		# wpdb::prepare() returns null only when it is called with a malformed
+		# query, which is a programming error. Assigning its result to a
+		# variable first would trip the WordPress prepared-SQL sniff instead.
+		-
+			message: '#^Parameter \#1 \$query of method wpdb::query\(\) expects string, string\|null given\.$#'
+			identifier: argument.type
+			paths:
+				- src/Runtime/Uninstaller.php
+				- src/Storage/IndexTable.php
+				- src/Storage/SchemaLock.php

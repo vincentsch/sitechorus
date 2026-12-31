@@ -1,0 +1,806 @@
+/*
+ * SiteChorus admin screens: the shared components of ux.md 3 (tokens,
+ * header, cards, stats, setup steps, pills and chips, choice cards, chip
+ * filters, tables that become cards under 782 px, empty states, callouts,
+ * disclosures, dialogs, progress and the footer). Everything is scoped to
+ * .sitechorus-admin, uses logical properties so a right-to-left admin
+ * mirrors, follows the admin colour scheme for the accent, keeps status
+ * colours fixed and drops motion for people who ask for less.
+ *
+ * The accent is for primary buttons, focus and the current step only. In
+ * red schemes such as Midnight the accent is red, so nothing that carries
+ * meaning derives from it: the info tone is a fixed blue like the other
+ * tones, a selected choice is an accent border on a neutral fill, and links
+ * use the admin's link colour (--sc-link).
+ */
+
+.sitechorus-admin {
+	--sc-accent: var(--wp-admin-theme-color, #2271b1);
+	--sc-accent-dark: var(--wp-admin-theme-color-darker-10, #135e96);
+	--sc-accent-soft: color-mix(in srgb, var(--sc-accent) 9%, #fff);
+	--sc-link: #2271b1;
+	--sc-link-dark: #135e96;
+	--sc-text: #1e1e1e;
+	--sc-muted: #646970;
+	--sc-line: #dcdcde;
+	--sc-line-soft: #ececee;
+	--sc-card: #fff;
+	--sc-subtle: #f6f7f7;
+	--sc-ok: #146c3a; --sc-ok-soft: #e4f4ea;
+	--sc-warn: #8a5200; --sc-warn-soft: #fdf0d9;
+	--sc-bad: #b3261e; --sc-bad-soft: #fbe7e5;
+	--sc-idle: #50575e; --sc-idle-soft: #eef0f2;
+	--sc-info: #135e96; --sc-info-soft: #e7f0f8;
+	--sc-radius: 8px;
+	max-width: 1180px;
+	color: var(--sc-text);
+}
+
+.sitechorus-admin [hidden] { display: none !important; }
+
+/* Header */
+.sitechorus-admin .sc-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin: 6px 0 6px; }
+.sitechorus-admin .sc-head h1 { margin: 0; padding: 0; font-size: 23px; font-weight: 400; line-height: 1.3; color: #1d2327; }
+.sitechorus-admin .sc-head .sc-grow { flex: 1; }
+.sitechorus-admin .sc-back { display: inline-block; margin: 6px 0 2px; text-decoration: none; color: var(--sc-muted); }
+.sitechorus-admin .sc-back:hover { color: var(--sc-link); }
+.sitechorus-admin .sc-intro { margin: 2px 0 20px; color: var(--sc-muted); max-width: 62ch; font-size: 13px; }
+.sitechorus-admin .sc-intro a { text-decoration: underline; }
+.sitechorus-admin .sc-mark { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 7px; background: #10201d; flex: none; }
+.sitechorus-admin .sc-mark svg { width: 30px; height: 30px; }
+
+/* Layout */
+/* One column that never grows past its container: a wide table scrolls inside its card instead. */
+.sitechorus-admin .sc-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.sitechorus-admin .sc-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.sitechorus-admin .sc-row--between { justify-content: space-between; }
+.sitechorus-admin .sc-row--end { justify-content: flex-end; }
+.sitechorus-admin .sc-cols { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+@media (max-width: 1100px) { .sitechorus-admin .sc-cols { grid-template-columns: minmax(0, 1fr); } }
+/* A lead card comes first in the page: top of the side column on wide screens, first in the stacked column below 1100 px. */
+@media (min-width: 1101px) {
+	.sitechorus-admin .sc-cols--lead { grid-template-rows: auto 1fr; }
+	.sitechorus-admin .sc-cols--lead > .sc-col-lead { grid-column: 2; grid-row: 1; }
+	.sitechorus-admin .sc-cols--lead > .sc-col-main { grid-column: 1; grid-row: 1 / span 2; }
+	.sitechorus-admin .sc-cols--lead > .sc-col-side { grid-column: 2; grid-row: 2; }
+}
+
+/* Cards */
+.sitechorus-admin .sc-card { background: var(--sc-card); border: 1px solid var(--sc-line); border-radius: var(--sc-radius); }
+.sitechorus-admin .sc-card--pad { padding: 20px 22px; }
+.sitechorus-admin .sc-card h2 { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.35; color: var(--sc-text); }
+.sitechorus-admin .sc-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 18px 22px 12px; }
+.sitechorus-admin .sc-card-head a { text-decoration: none; }
+.sitechorus-admin .sc-sub { margin: 3px 0 0; color: var(--sc-muted); }
+.sitechorus-admin .sc-section { display: grid; gap: 12px; padding: 20px 22px; }
+.sitechorus-admin .sc-section + .sc-section { border-top: 1px solid var(--sc-line-soft); }
+.sitechorus-admin .sc-section h2, .sitechorus-admin .sc-section h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.sitechorus-admin .sc-actions-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 22px; border-top: 1px solid var(--sc-line); border-radius: 0 0 var(--sc-radius) var(--sc-radius); background: var(--sc-subtle); }
+.sitechorus-admin .sc-card--warm { border-color: #f2d7a6; background: #fffaf3; }
+/* Outlined buttons keep a white fill on the warm card, so WordPress 7's lighter button blue keeps 4.5:1. */
+.sitechorus-admin .sc-card--warm .button:not(.button-primary):not(:hover):not(:focus) { background: #fff; }
+/* Link-style buttons, such as "Dismiss" and "Not now", are links in the scheme's link colour. WordPress 7.1
+   gives them the accent, which is too faint on the warm card in Fresh and Midnight. */
+.sitechorus-admin .button-link:not(.button-link-delete, :disabled) { color: var(--sc-link); }
+.sitechorus-admin .button-link:not(.button-link-delete, :disabled):is(:hover, :active) { color: var(--sc-link-dark); }
+.sitechorus-admin .sc-card--bad { border-color: #f1c1bd; background: #fffafa; }
+.sitechorus-admin .sc-card p { margin: 0; }
+.sitechorus-admin .sc-card p + p { margin-top: 8px; }
+
+/* Text */
+.sitechorus-admin .sc-muted { color: var(--sc-muted); }
+.sitechorus-admin .sc-small { font-size: 12px; }
+.sitechorus-admin .sc-strong { font-weight: 600; }
+.sitechorus-admin .sc-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+.sitechorus-admin .sc-num { font-variant-numeric: tabular-nums; }
+.sitechorus-admin .sc-help { margin: 6px 0 0; color: var(--sc-muted); font-size: 12px; }
+.sitechorus-admin .sc-label { display: block; margin-bottom: 6px; font-weight: 600; }
+.sitechorus-admin .sc-kind { font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--sc-muted); }
+
+/* Pills and chips */
+.sitechorus-admin .sc-pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border: 1px solid transparent; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.5; white-space: nowrap; vertical-align: middle; }
+.sitechorus-admin .sc-pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.sitechorus-admin .sc-pill--live { background: var(--sc-ok-soft); color: var(--sc-ok); border-color: #b9e2c8; }
+.sitechorus-admin .sc-pill--hidden { background: var(--sc-idle-soft); color: var(--sc-idle); border-color: #d5d9dd; }
+.sitechorus-admin .sc-pill--main { background: var(--sc-idle-soft); color: var(--sc-idle); border-color: #d5d9dd; }
+.sitechorus-admin .sc-pill--main::before { display: none; }
+.sitechorus-admin .sc-pill--connected { background: var(--sc-ok-soft); color: var(--sc-ok); border-color: #b9e2c8; }
+/* A connection or key that stopped working: the problem colour, like the callout under it. */
+.sitechorus-admin .sc-pill--broken { background: var(--sc-bad-soft); color: var(--sc-bad); border-color: #f0bcb8; }
+/* Not checked yet: the dashed outline of the chip of the same state. */
+.sitechorus-admin .sc-pill--unchecked { background: #fff; color: var(--sc-idle); border: 1px dashed #a7aaad; }
+
+.sitechorus-admin .sc-chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 500; line-height: 1.5; white-space: nowrap; text-decoration: none; vertical-align: middle; border: 1px solid transparent; }
+.sitechorus-admin .sc-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+.sitechorus-admin .sc-chip--ok { background: var(--sc-ok-soft); color: var(--sc-ok); }
+.sitechorus-admin .sc-chip--warn { background: var(--sc-warn-soft); color: var(--sc-warn); }
+.sitechorus-admin .sc-chip--bad { background: var(--sc-bad-soft); color: var(--sc-bad); }
+.sitechorus-admin .sc-chip--idle { background: var(--sc-idle-soft); color: var(--sc-idle); }
+.sitechorus-admin .sc-chip--dashed { background: #fff; color: var(--sc-idle); border: 1px dashed #a7aaad; }
+.sitechorus-admin .sc-chip--info { background: var(--sc-info-soft); color: var(--sc-info); }
+.sitechorus-admin a.sc-chip:hover { filter: brightness(0.96); text-decoration: underline; }
+.sitechorus-admin .sc-spin { display: inline-block; vertical-align: -2px; width: 10px; height: 10px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: sc-spin 0.8s linear infinite; }
+.sitechorus-admin .sc-chip--info.sc-chip--busy::before { display: none; }
+@keyframes sc-spin { to { transform: rotate(360deg); } }
+
+/* "Adapted version" under a chip: a role, not a status. Why a market does not show a page */
+.sitechorus-admin .sc-role, .sitechorus-admin .sc-reason { display: block; margin-top: 3px; color: var(--sc-muted); font-size: 12px; }
+
+.sitechorus-admin .sc-mini { display: inline-flex; align-items: center; gap: 3px; padding: 0 6px; border-radius: 4px; font-size: 11px; font-weight: 600; line-height: 18px; text-decoration: none; letter-spacing: 0.02em; }
+.sitechorus-admin .sc-mini--ok { background: var(--sc-ok-soft); color: var(--sc-ok); }
+.sitechorus-admin .sc-mini--warn { background: var(--sc-warn-soft); color: var(--sc-warn); }
+.sitechorus-admin .sc-mini--bad { background: var(--sc-bad-soft); color: var(--sc-bad); }
+.sitechorus-admin .sc-mini--idle { background: var(--sc-idle-soft); color: var(--sc-idle); }
+
+/* Chip filters */
+.sitechorus-admin .sc-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 14px; }
+.sitechorus-admin .sc-chips a { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border: 1px solid var(--sc-line); border-radius: 999px; background: #fff; color: #3c434a; font-weight: 500; text-decoration: none; }
+.sitechorus-admin .sc-chips a b { color: var(--sc-muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+.sitechorus-admin .sc-chips a:hover { border-color: #a7aaad; }
+.sitechorus-admin .sc-chips a[aria-current="true"] { border-color: #1e1e1e; background: #1e1e1e; color: #fff; }
+.sitechorus-admin .sc-chips a[aria-current="true"] b { color: #c3c4c7; }
+
+/* Steps */
+.sitechorus-admin .sc-progress { display: flex; height: 6px; overflow: hidden; border-radius: 999px; background: var(--sc-line-soft); }
+.sitechorus-admin .sc-progress i { display: block; flex: none; height: 100%; border-radius: inherit; background: var(--sc-ok); }
+.sitechorus-admin .sc-progress--accent i { background: var(--sc-info); }
+/* What failed is a share of its own after what worked: two tones, never one red bar. */
+.sitechorus-admin .sc-progress i.sc-progress-failed { background: var(--sc-bad); }
+.sitechorus-admin .sc-progress i:has(+ i.sc-progress-failed), .sitechorus-admin .sc-progress i + i.sc-progress-failed { border-radius: 0; }
+.sitechorus-admin ol.sc-steps { display: grid; margin: 0; padding: 0; list-style: none; }
+.sitechorus-admin ol.sc-steps li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: start; gap: 14px; margin: 0; padding: 14px 0; border-top: 1px solid var(--sc-line-soft); }
+.sitechorus-admin ol.sc-steps li:first-child { border-top: 0; }
+.sitechorus-admin .sc-step-dot { display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid var(--sc-line); border-radius: 50%; background: #fff; color: var(--sc-muted); font-size: 12px; font-weight: 700; }
+.sitechorus-admin .sc-step-dot--done { border-color: var(--sc-ok); background: var(--sc-ok); color: #fff; }
+.sitechorus-admin .sc-step-dot--now { border-color: var(--sc-accent); color: var(--sc-accent); }
+.sitechorus-admin .sc-step-title { font-size: 14px; font-weight: 600; color: var(--sc-text); }
+.sitechorus-admin .sc-step-text { margin-top: 2px; color: var(--sc-muted); max-width: 60ch; }
+.sitechorus-admin .sc-step-actions { display: grid; gap: 6px; justify-items: end; text-align: end; }
+.sitechorus-admin .sc-step-actions a:not(.button) { text-decoration: none; }
+
+/* Stats */
+.sitechorus-admin .sc-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(86px, 1fr)); }
+.sitechorus-admin .sc-stat { display: grid; gap: 2px; padding: 16px 18px; border-inline-start: 1px solid var(--sc-line-soft); color: inherit; text-decoration: none; }
+.sitechorus-admin .sc-stat:first-child { border-inline-start: 0; }
+.sitechorus-admin .sc-stat b { font-size: 24px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--sc-text); }
+.sitechorus-admin .sc-stat span { color: var(--sc-muted); font-size: 12px; }
+.sitechorus-admin a.sc-stat:hover b { color: var(--sc-link); }
+
+/* Lists */
+.sitechorus-admin ul.sc-list { margin: 0; padding: 0; list-style: none; }
+.sitechorus-admin ul.sc-list > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 14px; margin: 0; padding: 11px 22px; border-top: 1px solid var(--sc-line-soft); }
+.sitechorus-admin ul.sc-list > li:first-child { border-top: 0; }
+.sitechorus-admin ul.sc-list .sc-list-title { font-weight: 500; color: var(--sc-text); }
+.sitechorus-admin ul.sc-list .sc-list-meta { color: var(--sc-muted); font-size: 12px; margin-top: 2px; }
+.sitechorus-admin ul.sc-list li a:not(.button) { text-decoration: none; white-space: nowrap; }
+.sitechorus-admin ul.sc-languages-list .sc-list-meta { overflow-wrap: anywhere; }
+/* Coverage: the lines about images that need texts and about titles that several pages share, under the table. */
+.sitechorus-admin ul.sc-coverage-images > li:first-child,
+.sitechorus-admin ul.sc-coverage-titles > li:first-child { border-top: 1px solid var(--sc-line-soft); }
+/* Search engines: a finding's long sentence, what to do about it, and its pages behind a disclosure. */
+.sitechorus-admin .sc-seo-earlier { margin: 0; }
+.sitechorus-admin ul.sc-seo-findings > li { align-items: start; padding-block: 16px; }
+.sitechorus-admin ul.sc-seo-findings .sc-list-title, .sitechorus-admin ul.sc-seo-findings .sc-seo-step { max-width: 80ch; }
+.sitechorus-admin ul.sc-seo-findings .sc-seo-step { margin-top: 2px; color: var(--sc-muted); }
+.sitechorus-admin ul.sc-seo-findings .sc-list-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 8px; }
+.sitechorus-admin ul.sc-seo-findings details.sc-more { margin-top: 10px; }
+.sitechorus-admin ul.sc-seo-findings .sc-more-body a:not(.button) { white-space: normal; }
+.sitechorus-admin ul.sc-seo-findings :is(code, .sc-more-body) { overflow-wrap: anywhere; }
+/* Needs attention: a row's button and its quiet action on one line, centred on it and 12 px apart; the quiet actions (a link, or a form's link button) share one style. */
+.sitechorus-admin ul.sc-attention-list .sc-attention-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; }
+.sitechorus-admin .sc-attention-actions .sc-inline-form { display: inline-flex; margin: 0; }
+.sitechorus-admin .sc-attention-actions :is(a:not(.button), .button-link) { font-size: 13px; line-height: 2.15384615; text-decoration: none; }
+.sitechorus-admin .sc-attention-actions :is(a:not(.button), .button-link):is(:hover, :focus) { text-decoration: underline; }
+/* Real problems in the bad tone, paused runs in the info tone: a line at the row's start edge beside the chip. */
+.sitechorus-admin ul.sc-attention-list > li.sc-attention--bad { border-inline-start: 3px solid var(--sc-bad); padding-inline-start: 19px; }
+.sitechorus-admin ul.sc-attention-list > li.sc-attention--info { border-inline-start: 3px solid var(--sc-info); padding-inline-start: 19px; }
+.sitechorus-admin ul.sc-attention-list .sc-list-meta .sc-chip { margin-top: 2px; }
+/* "See all in Translations" under a card whose list was cut. */
+.sitechorus-admin .sc-card-more { margin: 0; padding: 11px 22px 14px; border-top: 1px solid var(--sc-line-soft); }
+.sitechorus-admin .sc-card-more a { text-decoration: none; }
+@media (max-width: 782px) {
+	/* Needs attention: the buttons under the sentence, so it keeps the card's width. */
+	.sitechorus-admin ul.sc-attention-list > li { grid-template-columns: minmax(0, 1fr); }
+	.sitechorus-admin ul.sc-attention-list > li > div + div { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px 12px; }
+	.sitechorus-admin ul.sc-attention-list > li:is(.sc-attention--bad, .sc-attention--info) { padding-inline-start: 13px; }
+}
+.sitechorus-admin .sc-time { color: var(--sc-muted); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sitechorus-admin ul.sc-facts { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.sitechorus-admin ul.sc-facts li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; align-items: start; }
+.sitechorus-admin .sc-yes { color: var(--sc-ok); font-weight: 700; }
+.sitechorus-admin .sc-warnmark { color: var(--sc-warn); font-weight: 700; }
+
+/* Tables */
+.sitechorus-admin .sc-table-wrap { overflow-x: auto; }
+.sitechorus-admin table.sc-table { width: 100%; border-collapse: collapse; }
+.sitechorus-admin table.sc-table th { padding: 10px 16px; border-bottom: 1px solid var(--sc-line); color: var(--sc-muted); font-size: 12px; font-weight: 600; text-align: start; white-space: nowrap; }
+.sitechorus-admin table.sc-table td { padding: 12px 16px; border-top: 1px solid var(--sc-line-soft); vertical-align: middle; color: var(--sc-text); }
+.sitechorus-admin table.sc-table tr:first-child td { border-top: 0; }
+.sitechorus-admin table.sc-table tr.sc-attention td { background: #fffaf3; }
+.sitechorus-admin table.sc-table td.sc-num, .sitechorus-admin table.sc-table th.sc-num { text-align: end; font-variant-numeric: tabular-nums; }
+.sitechorus-admin table.sc-table td a.sc-num { text-decoration: none; color: var(--sc-text); border-bottom: 1px dotted #a7aaad; }
+.sitechorus-admin table.sc-table td a.sc-num:hover { color: var(--sc-link); border-bottom-color: var(--sc-link); }
+.sitechorus-admin table.sc-table .sc-actions { text-align: end; white-space: nowrap; }
+.sitechorus-admin table.sc-table .sc-actions form { display: inline; }
+/* A table that scrolls as a named region shows where the keyboard is. */
+.sitechorus-admin .sc-table-wrap[tabindex]:focus-visible { outline: 2px solid var(--sc-accent); outline-offset: -2px; }
+/* Coverage: headers may take two lines and numbers sit closer, so two or three languages fit the main column of a 1440 px screen. Under 783 px the rows are cards and keep their own spacing. */
+@media (min-width: 783px) {
+	.sitechorus-admin .sc-coverage table.sc-table th { white-space: normal; vertical-align: bottom; }
+	.sitechorus-admin .sc-coverage table.sc-table :is(th, td).sc-num { padding-inline: 8px; }
+	.sitechorus-admin .sc-coverage table.sc-table th.sc-num { min-width: 3.25em; }
+	.sitechorus-admin .sc-coverage table.sc-table th.sc-num--long { min-width: 6em; }
+	/* "Nothing missing" may take two lines, so the two market columns still fit (buttons keep one line). */
+	.sitechorus-admin .sc-coverage table.sc-table td.sc-actions { white-space: normal; }
+}
+.sitechorus-admin .sc-row-actions { color: var(--sc-muted); font-size: 12px; margin-top: 4px; }
+.sitechorus-admin .sc-row-actions a { text-decoration: none; }
+.sitechorus-admin .sc-row-actions span + span::before { content: " · "; color: #a7aaad; }
+.sitechorus-admin .sc-native { color: var(--sc-muted); margin-inline-start: 0.4em; font-weight: 400; }
+.sitechorus-admin .sc-bar { display: inline-block; width: 90px; height: 6px; border-radius: 999px; background: var(--sc-line-soft); vertical-align: middle; margin-inline-start: 8px; overflow: hidden; }
+.sitechorus-admin .sc-bar i { display: block; height: 100%; background: var(--sc-ok); }
+.sitechorus-admin .sc-handle { color: #a7aaad; cursor: grab; font-size: 16px; line-height: 1; user-select: none; }
+
+/* Empty state, callouts, disclosure */
+.sitechorus-admin .sc-empty { display: grid; justify-items: start; gap: 8px; padding: 28px 22px; }
+.sitechorus-admin .sc-empty h2, .sitechorus-admin .sc-empty h3 { margin: 0; font-size: 15px; }
+.sitechorus-admin .sc-empty p { max-width: 62ch; margin: 0; color: var(--sc-muted); }
+.sitechorus-admin .sc-callout { display: grid; gap: 8px; padding: 12px 14px; border-radius: 6px; background: var(--sc-subtle); }
+.sitechorus-admin .sc-callout--warn { background: var(--sc-warn-soft); }
+.sitechorus-admin .sc-callout--bad { background: var(--sc-bad-soft); }
+.sitechorus-admin .sc-callout--ok { background: var(--sc-ok-soft); }
+.sitechorus-admin .sc-callout--info { background: var(--sc-info-soft); }
+/* A link-style button on the info background, such as the offer's "Not now", needs the darker link color for its contrast. */
+.sitechorus-admin .sc-callout--info .button-link { color: var(--sc-link-dark); }
+.sitechorus-admin .sc-callout p { margin: 0; }
+.sitechorus-admin .sc-callout .sc-row { margin-top: 2px; }
+/* Secondary buttons keep a white face on tinted callouts and greyed cards, so their text keeps 4.5:1. */
+.sitechorus-admin .sc-callout .button:not(.button-primary), .sitechorus-admin .sc-callout .components-button.is-secondary, .sitechorus-admin .sc-choice--off .button:not(.button-primary), .sitechorus-admin .sc-choice--off .components-button.is-secondary { background: #fff; }
+.sitechorus-admin details.sc-more > summary { display: inline-flex; align-items: center; gap: 5px; color: var(--sc-link); font-weight: 600; list-style: none; cursor: pointer; }
+.sitechorus-admin details.sc-more > summary::-webkit-details-marker { display: none; }
+.sitechorus-admin details.sc-more > summary::before { content: ""; width: 0; height: 0; border-top: 4px solid transparent; border-bottom: 4px solid transparent; border-inline-start: 5px solid currentColor; transition: transform 0.15s ease; }
+.sitechorus-admin details.sc-more[open] > summary::before { transform: rotate(90deg); }
+.sitechorus-admin details.sc-more > .sc-more-body { margin-top: 12px; }
+.sitechorus-admin .sc-footer { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 28px 0 10px; color: var(--sc-muted); font-size: 12px; }
+.sitechorus-admin .sc-footer a { text-decoration: none; }
+.sitechorus-admin .sc-footer details { display: inline; }
+.sitechorus-admin .sc-footer details summary { display: inline; cursor: pointer; color: var(--sc-link); list-style: none; }
+.sitechorus-admin .sc-footer details summary::-webkit-details-marker { display: none; }
+.sitechorus-admin .sc-footer pre { margin: 8px 0 0; padding: 10px 12px; background: #1e1e1e; color: #f0f0f1; border-radius: 6px; font-size: 12px; overflow-x: auto; width: 100%; }
+.sitechorus-admin .sc-footer pre span { color: #8c8f94; }
+
+/* Choice cards and fields */
+.sitechorus-admin .sc-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.sitechorus-admin .sc-choices--stack { grid-template-columns: minmax(0, 1fr); }
+.sitechorus-admin .sc-choice { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 10px; padding: 12px 14px; border: 1px solid var(--sc-line); border-radius: 6px; background: #fff; cursor: pointer; }
+.sitechorus-admin .sc-choice:hover { border-color: #a7aaad; }
+.sitechorus-admin .sc-choice input { margin-top: 3px; }
+.sitechorus-admin .sc-choice:has(input:checked) { border-color: var(--sc-accent); background: var(--sc-subtle); }
+.sitechorus-admin .sc-choice:has(input:focus-visible) { outline: 2px solid var(--sc-accent); outline-offset: 2px; }
+.sitechorus-admin .sc-choice b { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--sc-text); }
+.sitechorus-admin .sc-choice .sc-choice-help { display: block; margin-top: 2px; color: var(--sc-muted); font-size: 12px; }
+.sitechorus-admin .sc-choice--off { background: var(--sc-subtle); color: var(--sc-muted); cursor: default; }
+.sitechorus-admin .sc-choice--off b { color: var(--sc-muted); }
+.sitechorus-admin .sc-choice--off .sc-choice-help a { text-decoration: none; font-weight: 600; }
+/* A field keeps its label, control and help together at the top, also beside a taller field of the same row. */
+.sitechorus-admin .sc-field { display: grid; align-content: start; gap: 6px; }
+.sitechorus-admin .sc-field input[type="text"], .sitechorus-admin .sc-field input[type="search"], .sitechorus-admin .sc-field select { width: 100%; max-width: 100%; }
+/* WordPress 7.1 leaves the line height of fields to the font; in names such as partner_tag, Chromium on Linux then cuts off the underscore. */
+.sitechorus-admin input.code { line-height: 2; }
+.sitechorus-admin .sc-field-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+/* Wide enough for a country as "Austria (the language's region)". */
+.sitechorus-admin .sc-market .sc-field-row { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.sitechorus-admin .sc-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 14px; }
+.sitechorus-admin .sc-checks { display: grid; gap: 10px; }
+.sitechorus-admin .sc-checks label { display: flex; align-items: flex-start; gap: 8px; }
+.sitechorus-admin .sc-checks input { margin-top: 3px; }
+
+/* Dialog */
+.sitechorus-admin .sc-dialog-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 100000; display: grid; place-items: start center; padding: 60px 16px 16px; overflow: auto; }
+.sitechorus-admin .sc-dialog { width: 560px; max-width: 100%; background: #fff; border-radius: var(--sc-radius); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25); color: var(--sc-text); }
+.sitechorus-admin .sc-dialog--wide { width: 640px; }
+.sitechorus-admin .sc-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 22px 0; }
+.sitechorus-admin .sc-dialog-head h2 { margin: 0; font-size: 18px; font-weight: 600; }
+/* The close button looks like the Translate dialog's, WordPress's icon button. */
+.sitechorus-admin .sc-dialog-close { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 1px solid transparent; border-radius: 2px; background: none; color: #1e1e1e; text-decoration: none; cursor: pointer; }
+.sitechorus-admin .sc-dialog-close svg { fill: currentColor; }
+.sitechorus-admin .sc-dialog-close:hover { color: var(--sc-accent); }
+.sitechorus-admin .sc-dialog-close:focus { box-shadow: none; outline: none; }
+.sitechorus-admin .sc-dialog-close:focus-visible { box-shadow: 0 0 0 2px var(--sc-accent); outline: 3px solid transparent; }
+.sitechorus-admin .sc-dialog-body { display: grid; gap: 16px; padding: 14px 22px 18px; }
+.sitechorus-admin ul.sc-mark-counts { margin: 0; padding-inline-start: 1.25em; list-style: disc; }
+.sitechorus-admin ul.sc-mark-counts li { margin: 0 0 2px; }
+.sitechorus-admin .sc-dialog-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; padding: 14px 22px; border-top: 1px solid var(--sc-line); background: var(--sc-subtle); border-radius: 0 0 var(--sc-radius) var(--sc-radius); }
+.sitechorus-admin .sc-dialog-foot .sc-grow { flex: 1 1 240px; color: var(--sc-muted); font-size: 12px; }
+/* Two actions, such as the free start's "Buy 1 credit and translate both" and
+   "Translate 1 post for free": the note takes its own line, Cancel stays on
+   the left and the two actions stay together on the right. When they do not
+   fit beside Cancel, they move below it together. */
+.sitechorus-admin .sc-dialog-foot--split .sc-grow { flex-basis: 100%; }
+.sitechorus-admin .sc-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-inline-start: auto; }
+/* The dialog keeps its primary button in the same wrapper in every state, so it never loses focus when the free start's actions appear. */
+.sitechorus-admin .sc-contents { display: contents; }
+.sitechorus-admin .sc-langlist { max-height: 240px; overflow: auto; border: 1px solid var(--sc-line); border-radius: 6px; }
+.sitechorus-admin .sc-langlist .sc-group { padding: 8px 12px 4px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--sc-muted); background: var(--sc-subtle); position: sticky; top: 0; }
+.sitechorus-admin .sc-langlist label { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 12px; border-top: 1px solid var(--sc-line-soft); }
+.sitechorus-admin .sc-langlist label:hover { background: var(--sc-subtle); }
+.sitechorus-admin .sc-langlist label:has(input:checked) { background: var(--sc-subtle); box-shadow: inset 2px 0 0 var(--sc-accent); }
+.sitechorus-admin .sc-langlist label.sc-off { color: var(--sc-muted); }
+.sitechorus-admin .sc-langlist .sc-tag { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; color: var(--sc-muted); }
+.sitechorus-admin .sc-summary { padding: 12px 14px; border-radius: 6px; background: var(--sc-subtle); }
+.sitechorus-admin .sc-summary b { color: var(--sc-text); }
+
+/* Side by side */
+.sitechorus-admin .sc-compare { display: grid; gap: 0; }
+.sitechorus-admin .sc-compare-head { display: grid; grid-template-columns: 4px minmax(0, 1fr) minmax(0, 1fr); gap: 0 18px; padding-block: 10px; padding-inline: 0 16px; border-bottom: 1px solid var(--sc-line); color: var(--sc-muted); font-size: 12px; font-weight: 600; }
+.sitechorus-admin .sc-part { display: grid; grid-template-columns: 4px minmax(0, 1fr) minmax(0, 1fr); gap: 0 18px; padding-block: 14px; padding-inline: 0 16px; border-top: 1px solid var(--sc-line-soft); align-items: start; }
+.sitechorus-admin .sc-part:first-of-type { border-top: 0; }
+.sitechorus-admin .sc-part .sc-marker { border-radius: 2px; align-self: stretch; }
+.sitechorus-admin .sc-part--changed .sc-marker { background: var(--sc-warn); }
+.sitechorus-admin .sc-part--decision .sc-marker { background: var(--sc-bad); }
+.sitechorus-admin .sc-part--decision { background: #fffafa; }
+.sitechorus-admin .sc-part .sc-kind { display: block; margin-bottom: 4px; }
+.sitechorus-admin .sc-part .sc-text { font-size: 14px; line-height: 1.55; color: var(--sc-text); }
+.sitechorus-admin .sc-part .sc-text--h { font-size: 17px; font-weight: 600; }
+.sitechorus-admin .sc-part .sc-text--title { font-size: 19px; font-weight: 600; }
+.sitechorus-admin .sc-part .sc-cell-actions { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.sitechorus-admin .sc-part .sc-cell-actions a, .sitechorus-admin .sc-part .sc-cell-actions button.button-link { text-decoration: none; font-size: 12px; }
+.sitechorus-admin .sc-part textarea { width: 100%; font-size: 14px; line-height: 1.55; min-height: 84px; }
+.sitechorus-admin .sc-part .sc-missing { border: 1px dashed #a7aaad; border-radius: 6px; padding: 10px 12px; color: var(--sc-muted); }
+.sitechorus-admin del { background: #fbe7e5; color: #8a1c17; text-decoration: line-through; text-decoration-thickness: 1px; padding: 0 2px; border-radius: 2px; }
+.sitechorus-admin ins { background: #e4f4ea; color: #0f5a2f; text-decoration: none; padding: 0 2px; border-radius: 2px; }
+.sitechorus-admin .sc-ph { unicode-bidi: isolate; direction: ltr; display: inline-block; padding: 0 4px; border: 1px solid #c3c4c7; border-radius: 3px; background: #f6f7f7; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; color: #50575e; vertical-align: baseline; }
+.sitechorus-admin .sc-decision { grid-column: 2 / span 2; display: grid; gap: 10px; }
+.sitechorus-admin .sc-decision h3 { margin: 0; font-size: 14px; color: var(--sc-bad); display: flex; align-items: center; gap: 8px; }
+.sitechorus-admin .sc-decision-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.sitechorus-admin .sc-decision-grid > div { padding: 10px 12px; border: 1px solid var(--sc-line); border-radius: 6px; background: #fff; }
+.sitechorus-admin .sc-decision-grid .sc-kind { margin-bottom: 6px; }
+.sitechorus-admin .sc-decision-grid .sc-text { font-size: 13px; }
+.sitechorus-admin .sc-decision-grid > div.sc-mine { border-color: var(--sc-accent); }
+.sitechorus-admin .sc-decision-grid--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* A checkbox and its label on one line; a long label wraps beside the box, never under it. */
+/* A text of a few lines (a language's instructions) grows with its text. */
+.sitechorus-admin textarea.sc-grow-text { display: block; width: 100%; max-width: 40rem; min-height: 4em; field-sizing: content; resize: vertical; overflow-y: hidden; }
+.sitechorus-admin .sc-check-row { display: flex; flex-wrap: nowrap; align-items: flex-start; gap: 8px; }
+.sitechorus-admin .sc-check-row > input[type="checkbox"] { flex: 0 0 auto; margin-top: 3px; }
+.sitechorus-admin .sc-check-row > span { min-width: 0; }
+/* Language edit: the header's Save on wide screens, a Save at the bottom of the screen under 783 px. */
+.sitechorus-admin .sc-sticky-bar.sc-edit-save { display: none; }
+@media (max-width: 782px) {
+	.sitechorus-admin .sc-head .sc-head-action[form="sitechorus-edit-form"] { display: none; }
+	.sitechorus-admin .sc-sticky-bar.sc-edit-save { display: flex; z-index: 2; margin-top: 0; }
+}
+/* With JavaScript, at every width: the header's Save until a field changes, then the "Unsaved changes" bar,
+   which stays at the bottom of the screen below the cards after the form too. */
+.sitechorus-admin[data-sitechorus-unsaved-watch] .sc-sticky-bar.sc-edit-save { display: none; }
+.sitechorus-admin .sc-sticky-bar.sc-unsaved-bar { z-index: 2; margin-top: 0; }
+@media (max-width: 782px) {
+	.sitechorus-admin[data-sitechorus-unsaved-watch] .sc-head .sc-head-action[form="sitechorus-edit-form"] { display: inline-block; }
+}
+.sitechorus-admin .sc-sticky-bar { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; margin-top: 12px; background: #fff; border: 1px solid var(--sc-line); border-radius: var(--sc-radius); box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06); }
+.sitechorus-admin .sc-lang-tabs { display: flex; flex-wrap: wrap; gap: 18px; border-bottom: 1px solid var(--sc-line); margin: 0 0 14px; }
+.sitechorus-admin .sc-lang-tabs a { padding: 8px 0; margin-bottom: -1px; border-bottom: 2px solid transparent; text-decoration: none; color: var(--sc-muted); font-weight: 500; display: inline-flex; gap: 8px; align-items: center; }
+.sitechorus-admin .sc-lang-tabs a[aria-current="page"] { color: var(--sc-text); border-bottom-color: var(--sc-text); }
+.sitechorus-admin .sc-part .sc-text, .sitechorus-admin .sc-change .sc-text { white-space: pre-line; overflow-wrap: anywhere; }
+.sitechorus-admin .sc-part:focus { outline: 2px solid var(--sc-accent); outline-offset: -2px; }
+.sitechorus-admin .sc-part .sc-text.sc-mono { white-space: normal; }
+.sitechorus-admin details.sc-edit, .sitechorus-admin details.sc-was { margin-top: 8px; }
+.sitechorus-admin details.sc-was > summary { display: inline-block; cursor: pointer; color: var(--sc-link-dark); font-size: 12px; list-style: none; }
+/* "Edit" and "Write it" are buttons of normal size; beside a translation on a wide screen they read as links. */
+.sitechorus-admin details.sc-edit > summary { display: inline-block; cursor: pointer; list-style: none; }
+@media (min-width: 783px) {
+	.sitechorus-admin .sc-trans details.sc-edit > summary.button { min-height: 0; padding: 0; border: 0; border-radius: 2px; background: none; box-shadow: none; color: var(--sc-link-dark); font-size: 12px; line-height: 1.6; }
+	.sitechorus-admin .sc-trans details.sc-edit > summary.button:hover { color: var(--sc-text); text-decoration: underline; }
+	.sitechorus-admin .sc-trans details.sc-edit > summary.button:focus { box-shadow: 0 0 0 2px var(--wp-admin-theme-color, #2271b1); outline: 2px solid transparent; }
+}
+.sitechorus-admin details.sc-edit > summary::-webkit-details-marker, .sitechorus-admin details.sc-was > summary::-webkit-details-marker { display: none; }
+.sitechorus-admin details.sc-edit[open] > summary { display: none; }
+.sitechorus-admin details.sc-was[open] .sc-was-closed, .sitechorus-admin details.sc-was:not([open]) .sc-was-open { display: none; }
+.sitechorus-admin details.sc-was > .sc-text { margin-top: 6px; }
+/* Editing in place: the editor replaces the text; the old version replaces the marked one. */
+.sitechorus-admin .sc-trans:has(> details.sc-edit[open]) > [data-sitechorus-text], .sitechorus-admin .sc-orig:has(> details.sc-was[open]) > .sc-text { display: none; }
+.sitechorus-admin .sc-trans [data-sitechorus-text], .sitechorus-admin .sc-decision [data-sitechorus-text] { cursor: text; }
+.sitechorus-admin .sc-decision details.sc-edit { margin-top: 0; }
+.sitechorus-admin .sc-pending .sc-row { margin: 0 0 8px; }
+
+@media (max-width: 1100px) {
+	.sitechorus-admin .sc-compare-head { display: none; }
+	.sitechorus-admin .sc-part { grid-template-columns: 4px minmax(0, 1fr); }
+	.sitechorus-admin .sc-part .sc-orig { grid-column: 2; background: var(--sc-subtle); border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; }
+	.sitechorus-admin .sc-part .sc-trans { grid-column: 2; }
+	.sitechorus-admin .sc-decision-grid, .sitechorus-admin .sc-decision-grid--two { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* What changed cards */
+.sitechorus-admin .sc-change { display: grid; gap: 10px; padding: 16px 22px; border-top: 1px solid var(--sc-line-soft); }
+.sitechorus-admin .sc-change:first-child { border-top: 0; }
+.sitechorus-admin .sc-change-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.sitechorus-admin .sc-change-grid--pending { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sitechorus-admin .sc-change-grid > div { display: grid; gap: 6px; align-content: start; }
+.sitechorus-admin .sc-change-grid .sc-text { font-size: 14px; line-height: 1.55; }
+.sitechorus-admin .sc-change-grid .sc-missing { border: 1px dashed #a7aaad; border-radius: 6px; padding: 10px 12px; color: var(--sc-muted); }
+@media (max-width: 1100px) { .sitechorus-admin .sc-change-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Big code (device approval) */
+.sitechorus-admin .sc-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 28px; letter-spacing: 0.12em; font-weight: 600; color: var(--sc-text); padding: 10px 16px; border: 1px solid var(--sc-line); border-radius: 6px; background: var(--sc-subtle); display: inline-block; }
+.sitechorus-admin .sc-center { max-width: 560px; margin: 24px auto 0; }
+.sitechorus-admin .sc-facts-inline { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--sc-muted); }
+.sitechorus-admin .sc-facts-inline b { color: var(--sc-text); font-weight: 600; }
+
+/* Connect a tool: the centred card of the device approval */
+.sitechorus-admin .sc-connect h2 { font-size: 18px; }
+.sitechorus-admin .sc-connect .sc-card { gap: 18px; }
+.sitechorus-admin .sc-connect .sc-facts-inline { margin: 0; }
+.sitechorus-admin .sc-connect-scopes { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.sitechorus-admin .sc-connect-scopes .sitechorus-scope { display: inline-block; margin: 2px 0; }
+.sitechorus-admin .sc-code-field { max-width: 280px; }
+.sitechorus-admin .sc-code-field input { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0.1em; text-transform: uppercase; }
+
+/* Live region (visually present in prototypes as a status line) */
+.sitechorus-admin .sc-status { color: var(--sc-muted); font-size: 12px; }
+
+/* Motion */
+@media (prefers-reduced-motion: reduce) { .sitechorus-admin *, .sitechorus-admin *::before, .sitechorus-admin *::after { transition: none !important; animation: none !important; } }
+
+/* Mobile */
+@media (max-width: 782px) {
+	.sitechorus-admin .sc-card--pad, .sitechorus-admin .sc-section, .sitechorus-admin .sc-card-head, .sitechorus-admin .sc-card-more, .sitechorus-admin .sc-actions-bar { padding-inline: 16px; }
+	.sitechorus-admin ul.sc-list > li { padding-inline: 16px; }
+	.sitechorus-admin table.sc-table thead { display: none; }
+	.sitechorus-admin table.sc-table tr { display: grid; gap: 6px; padding: 12px 16px; border-top: 1px solid var(--sc-line-soft); }
+	.sitechorus-admin table.sc-table td { display: block; padding: 0; border: 0; }
+	.sitechorus-admin table.sc-table td[data-label]::before { content: attr(data-label) ": "; color: var(--sc-muted); font-size: 12px; }
+	.sitechorus-admin table.sc-table .sc-actions { text-align: start; white-space: normal; }
+	.sitechorus-admin .sc-dialog-backdrop { padding: 0; }
+	.sitechorus-admin .sc-dialog { width: 100%; min-height: 100vh; border-radius: 0; }
+	.sitechorus-admin ol.sc-steps li { grid-template-columns: 28px minmax(0, 1fr); }
+	.sitechorus-admin .sc-step-actions { grid-column: 2; justify-items: start; text-align: start; }
+}
+/* The accent follows the admin colour scheme. WordPress sets
+   --wp-admin-theme-color where it knows it; these are the schemes' own
+   colours, darkened where needed so text keeps its contrast on white.
+   Links take the scheme's link colour (WordPress's own `a` rule), never
+   the accent. */
+body.admin-color-light .sitechorus-admin { --sc-accent: var(--wp-admin-theme-color, #04799c); --sc-accent-dark: var(--wp-admin-theme-color-darker-10, #03627e); --sc-link: #0073aa; --sc-link-dark: #005a87; }
+body.admin-color-modern .sitechorus-admin { --sc-accent: var(--wp-admin-theme-color, #3858e9); --sc-accent-dark: var(--wp-admin-theme-color-darker-10, #2145e6); --sc-link: #3858e9; --sc-link-dark: #2145e6; }
+body.admin-color-blue .sitechorus-admin { --sc-accent: var(--wp-admin-theme-color, #096484); --sc-accent-dark: var(--wp-admin-theme-color-darker-10, #07526c); --sc-link: #0073aa; --sc-link-dark: #005a87; }
+body.admin-color-coffee .sitechorus-admin { --sc-accent: var(--wp-admin-theme-color, #59524c); --sc-accent-dark: var(--wp-admin-theme-color-darker-10, #46403c); --sc-link: #0073aa; --sc-link-dark: #005a87; }
+body.admin-color-ectoplasm .sitechorus-admin { --sc-accent: var(--wp-admin-theme-color, #523f6d); --sc-accent-dark: var(--wp-admin-theme-color-darker-10, #46365d); --sc-link: #0073aa; --sc-link-dark: #005a87; }
+body.admin-color-midnight .sitechorus-admin { --sc-accent: var(--wp-admin-theme-color, #c0362c); --sc-accent-dark: var(--wp-admin-theme-color-darker-10, #a32e26); --sc-link: #0073aa; --sc-link-dark: #005a87; }
+body.admin-color-ocean .sitechorus-admin { --sc-accent: var(--wp-admin-theme-color, #4f6a6f); --sc-accent-dark: var(--wp-admin-theme-color-darker-10, #42585c); --sc-link: #0073aa; --sc-link-dark: #005a87; }
+body.admin-color-sunrise .sitechorus-admin { --sc-accent: var(--wp-admin-theme-color, #b43c38); --sc-accent-dark: var(--wp-admin-theme-color-darker-10, #9c332f); --sc-link: #0073aa; --sc-link-dark: #005a87; }
+
+/* Link text on grey (the admin's background, action bars) uses the darker
+   link colour, so it keeps a contrast of at least 4.5:1. */
+.sitechorus-admin .sc-footer a, .sitechorus-admin .sc-footer details summary, .sitechorus-admin .sc-back:hover, .sitechorus-admin details.sc-more > summary { color: var(--sc-link-dark); }
+
+/* Right to left: the disclosure triangle turns the other way. */
+.rtl .sitechorus-admin details.sc-more[open] > summary::before { transform: rotate(-90deg); }
+
+/* Header actions, notices and the live region */
+.sitechorus-admin .sc-head .page-title-action { position: static; top: auto; margin-inline-start: 0; }
+.sitechorus-admin .sc-head .sc-head-action { margin-inline-start: auto; }
+.sitechorus-admin .sc-head .sc-pill { margin: 0; }
+.sitechorus-admin > .notice { margin: 5px 0 15px; }
+/* The notice of missing language files follows the languages table, as a card follows a card. */
+.sitechorus-admin > .notice.sitechorus-language-files { margin-top: 16px; }
+.sitechorus-admin .sc-live:empty { display: none; }
+
+/* Fields, errors and inline forms */
+.sitechorus-admin .sc-field input[aria-invalid="true"], .sitechorus-admin .sc-field select[aria-invalid="true"] { border-color: var(--sc-bad); box-shadow: 0 0 0 1px var(--sc-bad); }
+.sitechorus-admin .sc-error { margin: 4px 0 0; color: var(--sc-bad); font-size: 12px; font-weight: 600; }
+.sitechorus-admin .sc-error:empty { display: none; }
+.sitechorus-admin .sc-inline-form { display: inline; margin: 0; }
+.sitechorus-admin .sc-step-actions form { display: inline; margin: 0; }
+.sitechorus-admin .sc-step-actions .button-link { color: var(--sc-link); text-decoration: none; }
+.sitechorus-admin .sc-prefix { display: inline-flex; align-items: center; gap: 4px; }
+.sitechorus-admin .sc-prefix input { width: 10em; }
+.sitechorus-admin .sc-danger { color: var(--sc-bad) !important; border-color: var(--sc-bad) !important; }
+.sitechorus-admin .sc-danger:hover, .sitechorus-admin .sc-danger:focus { background: var(--sc-bad-soft) !important; }
+.sitechorus-admin .sc-form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.sitechorus-admin .sc-howto { margin: 0; padding-inline-start: 18px; color: var(--sc-muted); }
+.sitechorus-admin .sc-flag { width: 20px; height: 15px; vertical-align: middle; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08); }
+
+/* Reordering */
+.sitechorus-admin .sc-handle { display: inline-grid; place-items: center; width: 24px; height: 24px; border: 0; background: none; padding: 0; }
+.sitechorus-admin tr.sc-dragging td { background: var(--sc-subtle); }
+.sitechorus-admin tr.sc-drop-before td { box-shadow: inset 0 2px 0 var(--sc-accent); }
+.sitechorus-admin tr.sc-drop-after td { box-shadow: inset 0 -2px 0 var(--sc-accent); }
+
+/* Dialogs: with JavaScript a modal <dialog>; without it the same content
+   is a page (view=…), shown as a card of the dialog's width. */
+dialog.sitechorus-dialog { width: 560px; max-width: calc(100vw - 32px); max-height: calc(100vh - 80px); padding: 0; border: 0; border-radius: 8px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25); color: #1e1e1e; overflow: auto; }
+dialog.sitechorus-dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+dialog.sitechorus-dialog.sitechorus-admin { max-width: calc(100vw - 32px); }
+dialog.sitechorus-dialog .sc-dialog { width: auto; box-shadow: none; }
+.sitechorus-admin .sc-dialog-page { max-width: 560px; border: 1px solid var(--sc-line); }
+.sitechorus-admin .sc-dialog-page .sc-dialog-close { display: none; }
+dialog.sitechorus-dialog .sc-dialog { min-height: 0; }
+@media (max-width: 600px) {
+	dialog.sitechorus-dialog.sitechorus-admin { width: 100vw; max-width: 100vw; height: 100vh; max-height: 100vh; margin: 0; border-radius: 0; }
+	dialog.sitechorus-dialog .sc-dialog { min-height: 100%; border-radius: 0; }
+}
+
+/* The address of a language: only the field of the chosen mode shows,
+   with JavaScript or without. */
+.sitechorus-admin .sc-address { display: grid; gap: 14px; }
+.sitechorus-admin .sc-address:not(:has(input[name="address_mode"][value="prefix"]:checked)) [data-sitechorus-address-field="prefix"],
+.sitechorus-admin .sc-address:not(:has(input[name="address_mode"][value="domain"]:checked)) [data-sitechorus-address-field="domain"] { display: none; }
+/* Where a language's readers live: the place's field shows only with
+   "Mainly in one country or region", with JavaScript or without. */
+.sitechorus-admin .sc-readers:not(:has(input[value="place"]:checked)) .sc-readers-place { display: none; }
+
+/* A dialog shown as its own page (without JavaScript) is a plain card:
+   the page title names it once, and it casts no modal shadow. */
+.sitechorus-admin .sc-dialog-page { box-shadow: none; min-height: 0; border-radius: var(--sc-radius); }
+.sitechorus-admin .sc-dialog-page > .sc-dialog-head { display: none; }
+.sitechorus-admin .sc-dialog-page > .sc-dialog-body { padding-top: 18px; }
+/* Its footer's note takes its own line at every width, and the buttons stay
+   together on the next, as the dialog's do under 600 px. On a phone the
+   Translate page's three buttons do not fit one row: "Show the estimate"
+   takes the line above, and Cancel stays with the primary button. */
+.sitechorus-admin .sc-dialog-page .sc-dialog-foot .sc-grow { flex-basis: 100%; }
+.sitechorus-admin .sc-dialog-page .sc-dialog-foot > .button { flex: 0 0 auto; }
+@media (max-width: 480px) {
+	.sitechorus-admin .sc-dialog-page .sc-dialog-foot .sc-grow { order: -2; }
+	.sitechorus-admin .sc-dialog-page .sc-dialog-foot > .sc-foot-refresh { order: -1; flex-basis: 100%; }
+}
+
+/* Card mode under 782 px: the title has no column label, a checkbox sits
+   inline with the title, numbers start where the text starts, a row with
+   a problem is warm as a whole card, and the language chips of a
+   Translations row flow side by side, so a page of 50 stays short. */
+@media (max-width: 782px) {
+	.sitechorus-admin table.sc-table tr > td:first-child[data-label]:not(:has(input:not([type="hidden"]), select, textarea))::before,
+	.sitechorus-admin table.sc-table tr > td:is(.sc-check, .sc-order) + td[data-label]::before,
+	.sitechorus-admin table.sc-table tr > td.sc-title-cell[data-label]::before { content: none; }
+	.sitechorus-admin table.sc-table tr:has(> td.sc-check) { grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; }
+	.sitechorus-admin table.sc-table tr:has(> td.sc-check) > td { grid-column: 1 / -1; }
+	.sitechorus-admin table.sc-table tr:has(> td.sc-check) > td.sc-check { grid-column: 1; width: auto; padding: 0; }
+	.sitechorus-admin table.sc-table tr:has(> td.sc-check) > td.sc-check + td { grid-column: 2; }
+	.sitechorus-admin table.sc-table td.sc-num, .sitechorus-admin table.sc-table th.sc-num { text-align: start; }
+	.sitechorus-admin table.sc-table tr.sc-attention { background: #fffaf3; }
+	.sitechorus-admin table.sc-table tr.sc-attention td { background: transparent; }
+	.sitechorus-admin table.sc-table tr:has(> td.sc-lang-cell) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+	.sitechorus-admin table.sc-table tr:has(> td.sc-lang-cell) > td { flex: 1 0 100%; }
+	.sitechorus-admin table.sc-table tr:has(> td.sc-lang-cell) > td.sc-check { flex: 0 0 auto; align-self: flex-start; }
+	.sitechorus-admin table.sc-table tr:has(> td.sc-lang-cell) > td.sc-check + td { flex: 1 1 calc(100% - 50px); min-width: 0; }
+	.sitechorus-admin table.sc-table tr:has(> td.sc-lang-cell) > td.sc-lang-cell { flex: 0 0 auto; }
+	/* The row's actions sit at the card's bottom as buttons of at least 44 px
+	   (ux.md 3.5): the title cell gives its lines to the card. */
+	.sitechorus-admin table.sc-table tr:has(> td.sc-lang-cell) > td.sc-title-cell { display: contents; }
+	.sitechorus-admin table.sc-table tr:has(> td.sc-lang-cell) > td.sc-title-cell > * { flex: 1 0 100%; min-width: 0; }
+	.sitechorus-admin table.sc-table tr:has(> td.sc-lang-cell) > td.sc-title-cell > .sc-strong { flex: 1 1 calc(100% - 50px); }
+	.sitechorus-admin table.sc-table tr:has(> td.sc-lang-cell) > td.sc-title-cell > .sc-row-actions { order: 1; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; font-size: 14px; }
+	.sitechorus-admin table.sc-table tr:has(> td.sc-lang-cell) > td.sc-title-cell > .sc-row-actions span + span::before { content: none; }
+	.sitechorus-admin table.sc-table tr:has(> td.sc-lang-cell) > td.sc-title-cell > .sc-row-actions :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--sc-line); border-radius: 4px; background: #fff; color: var(--sc-link-dark); text-decoration: none; }
+}
+
+/* Coverage with many languages scrolls sideways on wide screens. */
+.sitechorus-admin .sc-table-wrap--wide table.sc-table { min-width: 760px; }
+@media (max-width: 782px) {
+	.sitechorus-admin .sc-table-wrap--wide table.sc-table { min-width: 0; }
+	.sitechorus-admin table.sc-table td:empty { display: none; }
+	.sitechorus-admin .sc-head .sc-head-action { margin-inline-start: 0; }
+	.sitechorus-admin table.sc-table td.sc-order { display: none; }
+}
+
+/* Older screens (Connected tools, device approval and consent) keep their classes. */
+.sitechorus-admin .sitechorus-intro { margin: 2px 0 20px; color: var(--sc-muted); max-width: 62ch; }
+.sitechorus-admin .sitechorus-muted { color: var(--sc-muted); }
+.sitechorus-admin .sitechorus-pill { display: inline-flex; align-items: center; padding: 2px 9px; border: 1px solid var(--sc-line); border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.5; white-space: nowrap; }
+.sitechorus-admin .sitechorus-actions { text-align: end; white-space: nowrap; }
+.sitechorus-admin .sitechorus-inline-form { display: inline; }
+.sitechorus-admin .sitechorus-code code { display: inline-block; font-size: 2em; letter-spacing: 0.15em; padding: 0.4em 0.6em; }
+.sitechorus-admin .sitechorus-user-code { font-family: monospace; letter-spacing: 0.1em; text-transform: uppercase; }
+.sitechorus-admin .sitechorus-scope { display: inline-block; margin: 0.25em 0; }
+.sitechorus-admin .sitechorus-token { display: inline-block; padding: 0.4em 0.6em; user-select: all; word-break: break-all; }
+.sitechorus-admin .sitechorus-connections, .sitechorus-admin .sitechorus-clients { margin-bottom: 1em; }
+@media screen and (max-width: 782px) {
+	.sitechorus-admin .sitechorus-actions { text-align: start; white-space: normal; }
+}
+
+/* Translations: filter row, check column, row actions, bulk bar, pages */
+.sitechorus-admin .sc-filters { align-items: flex-end; }
+.sitechorus-admin .sc-filters .sc-field { display: grid; gap: 4px; margin: 0; }
+.sitechorus-admin .sc-filters details.sc-more { flex-basis: 100%; }
+.sitechorus-admin .sc-filters details.sc-more .sc-more-body { display: flex; flex-wrap: wrap; gap: 8px 12px; }
+.sitechorus-admin table.sc-table th.sc-check, .sitechorus-admin table.sc-table td.sc-check { width: 28px; padding-inline-end: 0; }
+.sitechorus-admin table.sc-table .sc-lang-cell { white-space: nowrap; }
+.sitechorus-admin .sc-row-actions a, .sitechorus-admin .sc-row-actions .button-link { font-size: 12px; }
+@media (hover: hover) and (min-width: 783px) {
+	.sitechorus-admin tr .sc-row-actions { opacity: 0; }
+	.sitechorus-admin tr:hover .sc-row-actions, .sitechorus-admin tr:focus-within .sc-row-actions { opacity: 1; }
+}
+.sitechorus-admin .sc-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border-bottom: 1px solid var(--sc-line-soft); }
+.sitechorus-admin .sc-bulk[hidden] { display: none; }
+.sitechorus-admin .sc-pages { display: flex; gap: 8px; justify-content: flex-end; border-top: 1px solid var(--sc-line-soft); }
+.sitechorus-admin table.sc-table td.sc-progress-cell { min-width: 120px; }
+.sitechorus-admin table.sc-table td.sc-progress-cell p { margin: 4px 0 0; color: var(--sc-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.sitechorus-admin table.sc-table td.sc-note { max-width: 42ch; }
+.sitechorus-admin .sc-head .sc-chip { margin-inline-start: 4px; }
+.sitechorus-admin .sc-checks label { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; }
+
+/* The Translate dialog (a modal of WordPress's components, and its page) */
+/* The frame takes the screen's height less a margin, not WordPress's 70 %;
+   the body scrolls inside it and the footer with the buttons stays pinned
+   to the frame's bottom in every state. Its top border shows only while
+   the content scrolls, so there is visibly more above it. */
+.sitechorus-translate.components-modal__frame { width: 560px; max-width: calc(100vw - 32px); max-height: calc(100vh - 32px); }
+/* WordPress 7.1's design tokens give the components' primary buttons #eff0f2
+   text, below 4.5:1 on the accent of most admin colour schemes (4.0:1 on
+   Fresh's blue, 4.1:1 on Midnight's red). White, the components' own default
+   without the tokens, reaches 4.5:1 on all of them. */
+.sitechorus-translate.components-modal__frame { --wp-components-color-accent-inverted: #fff; }
+.sitechorus-translate .components-modal__content { padding: 0; }
+.sitechorus-translate .sc-dialog-foot { position: sticky; bottom: 0; z-index: 1; border-top-color: transparent; }
+.sitechorus-translate .components-modal__content.is-scrollable .sc-dialog-foot { border-top-color: var(--sc-line); }
+.sitechorus-translate .components-modal__header { padding-inline: 22px; }
+.sitechorus-admin .sc-translate-what { margin: 0; }
+/* The images that come along, and what is left as it is, belong to the
+   sentence above them. */
+.sitechorus-admin .sc-translate-images,
+.sitechorus-admin .sc-translate-others { margin: -10px 0 0; }
+/* "Translate again" and the box under it: each help sits 4 px under its
+   checkbox, and 16 px keep it from the next checkbox. */
+.sitechorus-admin .sc-translate-again { display: grid; gap: 16px; }
+.sitechorus-admin .sc-translate-again .sc-field { gap: 4px; }
+.sitechorus-admin .sc-translate-again .sc-help { margin: 0; }
+.sitechorus-admin .sc-translate-estimate, .sitechorus-admin .sc-translate-then, .sitechorus-admin .sc-translate-progress { display: grid; gap: 8px; }
+.sitechorus-admin .sc-translate-estimate p, .sitechorus-admin .sc-translate-then p, .sitechorus-admin .sc-translate-progress p { margin: 0; }
+/* "Change" stands alone between two lines. Its target is 24 px tall (WCAG
+   2.5.8) and reaches into the 8 px gaps around it, so the lines stay where
+   they are, also when the sticky footer covers the line below it. */
+.sitechorus-admin .sc-translate-then .components-button.is-link { justify-self: start; min-height: 24px; margin-block: -5px; }
+.sitechorus-admin .sc-translate-lines { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; max-height: 220px; overflow: auto; }
+.sitechorus-admin .sc-translate-lines .sc-translate-failed { color: var(--sc-bad); }
+.sitechorus-admin .sc-skeleton { height: 14px; border-radius: 4px; background: linear-gradient(90deg, var(--sc-line-soft), #f6f7f7, var(--sc-line-soft)); background-size: 200% 100%; animation: sc-shimmer 1.2s linear infinite; }
+@keyframes sc-shimmer { to { background-position: -200% 0; } }
+@media (max-width: 600px) {
+	.sitechorus-translate.components-modal__frame { width: 100vw; max-width: 100vw; height: 100vh; max-height: 100vh; margin: 0; border-radius: 0; }
+	/* The footer's note takes its own line, so the buttons stay together on one. */
+	.sitechorus-admin .sc-dialog-foot .sc-grow { flex-basis: 100%; }
+	.sitechorus-admin .sc-dialog-foot > .button, .sitechorus-admin .sc-dialog-foot > .components-button { flex: 0 0 auto; }
+}
+.sitechorus-translate .sc-dialog-foot { background: #fff; }
+/* WordPress's link buttons take the scheme's accent; inside SiteChorus they are links in the link colour. */
+.sitechorus-admin .components-button.is-link { color: var(--sc-link); }
+.sitechorus-admin .components-button.is-link:hover:not(:disabled) { color: var(--sc-link-dark); }
+
+/* WordPress's own screens: the classic editor box, term screens, list columns, media texts and menu versions */
+.sitechorus-admin.sitechorus-box p { margin: 0 0 8px; }
+.sitechorus-admin .sc-box-rows { display: grid; gap: 0; margin: 4px 0 10px; padding: 0; list-style: none; }
+.sitechorus-admin .sc-box-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; padding: 8px 0; border-top: 1px solid var(--sc-line-soft); }
+.sitechorus-admin .sc-box-name { flex: 1 1 auto; font-weight: 600; }
+.sitechorus-admin .sc-box-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; flex-basis: 100%; }
+.sitechorus-admin .sc-box-more, .sitechorus-admin .sc-box-links { font-size: 12px; }
+.sitechorus-admin.sitechorus-box .sc-role { display: inline; margin: 0; }
+.sitechorus-admin.sitechorus-box .sc-reason { flex-basis: 100%; margin: 0; }
+.sitechorus-admin .sc-term-rows .sc-reason { margin: 4px 0; font-size: 13px; }
+.sitechorus-admin.sitechorus-box details.sc-more > summary { min-height: 24px; }
+.sitechorus-admin .sc-box-row > details.sc-more { flex-basis: 100%; min-width: 0; }
+.sitechorus-admin .sc-box-equivalents > .sc-box-rows { margin-bottom: 0; }
+.sitechorus-admin details.sc-more > summary + * { margin-top: 8px; }
+.sitechorus-admin.sitechorus-term-translations { max-width: none; margin-top: 24px; }
+.sitechorus-admin.sitechorus-term-translations h2 { font-size: 1.3em; }
+.sitechorus-admin .sc-term-rows th { width: 200px; }
+.sitechorus-admin .sc-term-rows td > .button { margin-inline-start: 8px; }
+.sitechorus-admin .sc-term-rows details.sc-more { margin-top: 8px; }
+.sitechorus-admin.sc-langs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; max-width: none; }
+.sitechorus-admin .sc-mini { display: inline-flex; align-items: center; padding: 0 6px; border: 1px solid transparent; border-radius: 4px; font-size: 11px; font-weight: 600; line-height: 1.7; white-space: nowrap; text-decoration: none; font-variant-numeric: tabular-nums; }
+.sitechorus-admin .sc-mini--ok { background: var(--sc-ok-soft); color: var(--sc-ok); }
+.sitechorus-admin .sc-mini--warn { background: var(--sc-warn-soft); color: var(--sc-warn); }
+.sitechorus-admin .sc-mini--bad { background: var(--sc-bad-soft); color: var(--sc-bad); }
+.sitechorus-admin .sc-mini--idle { background: var(--sc-idle-soft); color: var(--sc-idle); font-weight: 500; }
+.sitechorus-admin .sc-mini--dashed { background: #fff; color: var(--sc-idle); border: 1px dashed #a7aaad; }
+.sitechorus-admin .sc-mini--info { background: var(--sc-info-soft); color: var(--sc-info); }
+.sitechorus-admin .sc-mini--original { background: #fff; color: var(--sc-text); border: 1px solid #8c8f94; }
+.sitechorus-admin a.sc-mini:hover, .sitechorus-admin a.sc-mini:focus { text-decoration: underline; }
+/* The Languages column stays visible in WordPress's lists under 782 px, where the other columns fold away.
+   The title cell is a td before WordPress 7.1 and a th since. */
+@media screen and (max-width: 782px) {
+	/* Both as blocks, so they stack in one cell next to the checkbox, as WordPress's expanded rows do. */
+	body .wp-list-table tr:not(.inline-edit-row):not(.no-items) :is(td, th).column-primary ~ td.column-sitechorus_languages,
+	body .wp-list-table tr:not(.inline-edit-row):not(.no-items):has(> td.column-sitechorus_languages) > :is(td, th).column-primary { display: block; }
+}
+.sitechorus-admin.sitechorus-media-texts { max-width: none; }
+.sitechorus-admin .sc-media-edition { margin: 12px 0 0; padding: 12px 0 0; border-top: 1px solid var(--sc-line-soft); }
+.sitechorus-admin .sc-media-edition p { margin: 0 0 10px; }
+.sitechorus-admin .sc-media-version { margin: 14px 0 0; }
+.sitechorus-admin .sc-media-version .sc-label { margin: 0 0 6px; }
+.sitechorus-admin .sc-media-version-shown { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 48px; overflow-wrap: anywhere; }
+.sitechorus-admin .sc-media-version-shown img { flex: none; width: 48px; height: 48px; object-fit: cover; border: 1px solid var(--sc-line-soft); border-radius: 2px; }
+.sitechorus-admin .sc-media-version-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.sitechorus-admin .sc-media-version-actions[hidden], .sitechorus-admin .sc-media-version-field[hidden], .sitechorus-admin .sc-media-version-actions [hidden] { display: none; }
+.sitechorus-admin.sitechorus-menu-versions { max-width: none; padding: 0 10px 10px; border-top: 1px solid var(--sc-line-soft); }
+.sitechorus-admin.sitechorus-menu-versions ul { margin: 0; }
+.sitechorus-admin.sitechorus-menu-versions li { margin: 0; padding: 6px 0; border-top: 1px solid var(--sc-line-soft); }
+
+/* Strings: the "Your site" card, texts with their translation fields, placeholders as tags */
+.sitechorus-admin .sc-site-texts-row { margin: 12px 0 0; padding: 12px 0 0; border: 0; border-top: 1px solid var(--sc-line-soft); }
+.sitechorus-admin .sc-site-texts-row legend { padding: 0; margin-bottom: 6px; }
+.sitechorus-admin .sc-site-texts-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px 16px; }
+.sitechorus-admin .sc-site-texts-fields input[type="text"] { width: 100%; }
+.sitechorus-admin .sc-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.sitechorus-admin .sc-tag { display: inline-block; padding: 0 5px; border: 1px solid var(--sc-line); border-radius: 3px; background: var(--sc-subtle); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; line-height: 1.6; color: var(--sc-text); }
+.sitechorus-admin .sc-string-translation { min-width: 16rem; }
+/* The text and its translation share the width equally; "Where" takes what is left. */
+@media (min-width: 783px) {
+	.sitechorus-admin .sc-table .sc-string-text,
+	.sitechorus-admin .sc-table .sc-string-translation { width: 40%; }
+}
+.sitechorus-admin .sc-field-key { display: block; font-weight: 400; overflow-wrap: anywhere; }
+/* Which texts and their status: two filter rows side by side, apart from each other. */
+.sitechorus-admin .sc-strings-chips { gap: 8px 24px; margin-bottom: 12px; }
+.sitechorus-admin .sc-string-forms { display: grid; gap: 4px; margin-top: 6px; }
+.sitechorus-admin .sc-string-forms textarea { width: 100%; min-height: 32px; resize: vertical; overflow-y: hidden; }
+.sitechorus-admin .sc-string-actions { min-height: 0; gap: 8px; }
+.sitechorus-admin .sc-strings-save { margin-top: 12px; }
+.sitechorus-admin .sc-site-texts-body { display: grid; gap: 0; padding-top: 0; }
+.sitechorus-admin .sc-site-texts-save { margin-top: 14px; }
+@media (max-width: 782px) {
+	/* The page's one Save stays in reach while a person edits row 3 of 100. */
+	.sitechorus-admin .sc-strings-save { position: sticky; bottom: 0; z-index: 2; margin-top: 0; box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08); }
+}
+
+/* Activity */
+.sitechorus-admin .sc-activity .sc-list-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 4px; }
+.sitechorus-admin .sc-activity-details { margin-top: 6px; }
+.sitechorus-admin .sc-activity-details > summary { font-weight: 400; font-size: 12px; }
+.sitechorus-admin dl.sc-details { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; margin: 0; font-size: 12px; }
+.sitechorus-admin dl.sc-details dt { color: var(--sc-muted); }
+.sitechorus-admin dl.sc-details dd { margin: 0; overflow-wrap: anywhere; }
+.sitechorus-admin dl.sc-details code { background: none; padding: 0; font-size: 12px; }
+.sitechorus-admin .sc-activity .sc-time { align-self: start; }
+/* "Open the run" follows the sentence, so it is underlined, not told apart by colour alone. */
+.sitechorus-admin .sc-activity .sc-list-title a[data-sitechorus-activity-run] { text-decoration: underline; }
+@media (max-width: 782px) {
+	.sitechorus-admin .sc-activity ul.sc-list > li { grid-template-columns: minmax(0, 1fr); }
+	.sitechorus-admin dl.sc-details { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Settings: tabs, cards with their own Save, the glossary and custom field rows, the IndexNow key file's address, and the new token on the profile page */
+.sitechorus-admin .sc-tabs { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0 0 18px; border-bottom: 1px solid var(--sc-line); }
+.sitechorus-admin .sc-tabs a { display: inline-flex; padding: 8px 0; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--sc-muted); font-weight: 500; text-decoration: none; }
+.sitechorus-admin .sc-tabs a:hover { color: var(--sc-text); }
+.sitechorus-admin .sc-tabs a[aria-current="page"] { color: var(--sc-text); border-bottom-color: var(--sc-text); }
+.sitechorus-admin .sc-tabs a:focus-visible { outline: 2px solid var(--sc-accent); outline-offset: 2px; box-shadow: none; }
+.sitechorus-admin .sc-card-intro { margin: 0; padding: 0 22px 14px; max-width: 80ch; }
+.sitechorus-admin .sc-card-body { padding: 12px 22px; }
+.sitechorus-admin .sc-settings-group { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 14px 0 0; border: 0; border-top: 1px solid var(--sc-line-soft); }
+.sitechorus-admin .sc-settings-group > legend { float: left; width: 100%; margin: 0 0 4px; padding: 0; }
+.sitechorus-admin .sc-settings-group > legend h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.sitechorus-admin .sc-settings-group > p { clear: both; margin: 0; }
+.sitechorus-admin .sc-settings-pair { display: grid; grid-template-columns: minmax(160px, 220px) minmax(0, 1fr); gap: 14px; clear: both; }
+.sitechorus-admin .sc-settings .sc-field-row { clear: both; }
+.sitechorus-admin .sc-check label { display: inline-flex; align-items: flex-start; gap: 8px; font-weight: 600; }
+.sitechorus-admin .sc-check input { margin-top: 2px; }
+.sitechorus-admin .sc-check .sc-help, .sitechorus-admin .sc-check .sc-error { margin-inline-start: 24px; }
+.sitechorus-admin .sc-cell-field { gap: 4px; }
+.sitechorus-admin .sc-cell-field input[type="text"] { width: 100%; min-width: 9rem; }
+.sitechorus-admin table.sc-table td .sc-error { margin-top: 4px; }
+.sitechorus-admin .sc-inline-choices { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; border: 0; }
+.sitechorus-admin .sc-inline-choices label { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.sitechorus-admin .sc-suggestion-preview { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin: -4px 0 0; padding: 10px 12px; border-radius: 6px; background: var(--sc-subtle); }
+.sitechorus-admin .sc-settings-list { margin: 0; padding-inline-start: 18px; list-style: disc; }
+.sitechorus-admin .sc-settings-list li { margin: 0 0 4px; }
+.sitechorus-admin .sc-source .sc-row > span { max-width: 70ch; }
+.sitechorus-admin .sc-source .small-text { width: 10em; }
+.sitechorus-admin .sc-key-file { overflow-wrap: anywhere; }
+.sitechorus-admin .sitechorus-new-token .sc-row { flex-wrap: nowrap; }
+.sitechorus-admin .sitechorus-new-token input.sitechorus-token { flex: 1 1 auto; min-width: 0; max-width: 46rem; padding: 4px 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #fff; }
+.sitechorus-admin.sitechorus-profile { margin-top: 24px; }
+.sitechorus-admin.sitechorus-profile > h2 { margin-bottom: 4px; }
+.sitechorus-admin.sitechorus-profile > .description { margin-bottom: 14px; }
+@media (max-width: 782px) {
+	.sitechorus-admin .sc-settings-pair { grid-template-columns: minmax(0, 1fr); }
+	.sitechorus-admin .sitechorus-new-token .sc-row { flex-wrap: wrap; }
+	.sitechorus-admin .sc-inline-choices label { white-space: normal; }
+}
+
+/* Settings → Content: a kind of content with its second choice, "Translate" or "Keep in English" */
+.sitechorus-admin .sc-type-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.sitechorus-admin .sc-type-choice select { min-height: 30px; }
+
+/* Translations: the bulk bar's "Select all 136 that match" */
+.sitechorus-admin .sc-select-matching { display: inline-flex; align-items: center; gap: 6px; }
