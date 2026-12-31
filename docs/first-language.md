@@ -29,10 +29,22 @@ account for that service.
 
 ## Install SiteChorus
 
-Install and activate SiteChorus like any other plugin. If you manage
-SiteChorus, the Plugins screen then says once: "SiteChorus is ready. Add a
-language, translate your content and go live. Visitors see nothing until
-you say so." "Get started" opens SiteChorus → Overview.
+1. Download [sitechorus.zip](https://github.com/vincentsch/sitechorus/releases/latest/download/sitechorus.zip),
+   the newest release.
+2. In your WordPress admin, open Plugins → Add Plugin → Upload Plugin,
+   choose the file and click "Install Now".
+3. Click "Activate Plugin".
+
+SiteChorus is waiting for its review by the WordPress.org plugin directory.
+Once it is listed there, WordPress finds it in its own plugin search and
+shows new versions on the Plugins screen. Until then, you update by
+uploading the newer zip the same way, and WordPress asks before it replaces
+the version you have.
+
+After you activate it, the Plugins screen says once to people who manage
+SiteChorus: "SiteChorus is ready. Add a language, translate your content and
+go live. Visitors see nothing until you say so." "Get started" opens
+SiteChorus → Overview.
 
 Activating changes nothing for visitors:
 
